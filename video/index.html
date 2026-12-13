@@ -1,31 +1,43 @@
-name: Render video
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Test video</title>
+  <style>
+    html, body { margin: 0; background: #0b0b12; }
+    #stage {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: radial-gradient(circle at 30% 20%, #2b1a5c, #0b0b12 70%);
+      font-family: Arial, Helvetica, sans-serif;
+      color: #ffffff;
+    }
+    .title {
+      position: absolute;
+      left: 0; right: 0;
+      text-align: center;
+      font-weight: 800;
+      opacity: 0;
+    }
+    #t1 { top: 400px; font-size: 140px; }
+    #t2 { top: 600px; font-size: 70px; color: #9ad1ff; }
+  </style>
+</head>
+<body>
+  <div id="stage" data-composition-id="test" data-start="0" data-duration="5" data-width="1920" data-height="1080">
+    <h1 id="t1" class="title clip" data-start="0.5" data-duration="4" data-track-index="0">My first video</h1>
+    <h2 id="t2" class="title clip" data-start="1.5" data-duration="3" data-track-index="1">Rendered on GitHub Actions</h2>
 
-on:
-  workflow_dispatch:
-
-jobs:
-  render:
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Install FFmpeg
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg
-
-      - name: Render with Hyperframes
-        working-directory: video
-        run: npx -y hyperframes render
-
-      - name: Upload the MP4
-        uses: actions/upload-artifact@v4
-        with:
-          name: video
-          path: video/**/*.mp4
-          if-no-files-found: error
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      tl.to("#t1", { opacity: 1, y: -30, duration: 0.8 }, 0.5);
+      tl.to("#t2", { opacity: 1, y: -20, duration: 0.8 }, 1.5);
+      window.__timelines = window.__timelines || {};
+      window.__timelines.test = tl;
+    </script>
+  </div>
+</body>
+</html>
