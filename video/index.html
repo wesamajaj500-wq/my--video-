@@ -123,12 +123,12 @@
       tl.fromTo(sc, { opacity: 0 }, { opacity: 1, duration: .5 }, T);
       tl.fromTo(sc, { opacity: 1 }, { opacity: 0, duration: .5 }, T + D - .5);
       const big = [].concat(...$$(id + " .head, " + id + " .verse").map(split));
-      tl.fromTo(big, { y: 70, opacity: 0, rotation: 3 }, { y: 0, opacity: 1, rotation: 0, duration: .8, ease: "back.out(1.4)", stagger: .17 }, T + .3);
+      tl.fromTo(big, { y: 70, opacity: 0, rotation: 3 }, { y: 0, opacity: 1, rotation: 0, duration: .6, ease: "back.out(1.4)", stagger: .1 }, T + .2);
       const small = [].concat(...$$(id + " .sub, " + id + " .ref").map(split));
-      tl.fromTo(small, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .6, stagger: .12 }, T + 1.8);
+      tl.fromTo(small, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .5, stagger: .08 }, T + 1.0);
       const cw = split($(id + " .cap"));
-      tl.fromTo(id + " .cap", { opacity: 0 }, { opacity: 1, duration: .4 }, T + 1);
-      tl.fromTo(cw, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .25, stagger: Math.max(.2, (D - 3) / cw.length) }, T + 1.2);
+      tl.fromTo(id + " .cap", { opacity: 0 }, { opacity: 1, duration: .3 }, T + .6);
+      tl.fromTo(cw, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .2, stagger: .2 }, T + .8);
     }
     scene("#s1", 0, 7); scene("#s2", 7, 11); scene("#s3", 18, 13); scene("#s4", 31, 13); scene("#s5", 44, 10); scene("#s6", 54, 6);
 
