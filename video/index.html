@@ -1,358 +1,267 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>لا أحد يرى معركتك - Stickman</title>
-
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-
+<meta charset="utf-8" />
+<title>Trading explainer</title>
 <style>
-* { box-sizing:border-box; }
-
-body {
-  margin:0;
-  background:#000;
-  overflow:hidden;
-  font-family:Arial,sans-serif;
-}
-
-#stage {
-  width:1920px;
-  height:1080px;
-  position:relative;
-  overflow:hidden;
-  background:#080a10;
-  color:white;
-}
-
-.scene {
-  position:absolute;
-  inset:0;
-  opacity:0;
-  overflow:hidden;
-  background:
-    radial-gradient(ellipse at 50% 55%,#242b3b 0%,#10131c 50%,#030407 100%);
-}
-
-.scene.active { opacity:1; }
-
-.light {
-  position:absolute;
-  width:900px;
-  height:900px;
-  border-radius:50%;
-  background:radial-gradient(circle,#ffffff15,transparent 70%);
-  top:100px;
-  left:510px;
-}
-
-.floor {
-  position:absolute;
-  bottom:180px;
-  width:100%;
-  height:3px;
-  background:#ffffff45;
-  box-shadow:0 0 25px #ffffff33;
-}
-
-.stick {
-  position:absolute;
-  width:180px;
-  height:390px;
-  bottom:183px;
-  left:870px;
-  transform-origin:bottom center;
-}
-
-.stick svg {
-  width:100%;
-  height:100%;
-  overflow:visible;
-}
-
-.stick path,.stick circle {
-  stroke:white;
-  stroke-width:12;
-  stroke-linecap:round;
-  stroke-linejoin:round;
-  fill:none;
-}
-
-.stick circle { fill:#080a10; }
-
-.title {
-  position:absolute;
-  width:100%;
-  top:145px;
-  text-align:center;
-  font-size:75px;
-  font-weight:900;
-  color:white;
-  opacity:0;
-  text-shadow:0 0 30px #ffffff55;
-}
-
-.caption {
-  position:absolute;
-  width:1500px;
-  left:210px;
-  bottom:60px;
-  text-align:center;
-  font-size:42px;
-  line-height:1.6;
-  color:#ddd;
-  opacity:0;
-}
-
-.gold { color:#f4c76b; }
-
-.small {
-  font-size:30px;
-  color:#aaa;
-}
-
-.particle {
-  position:absolute;
-  width:5px;
-  height:5px;
-  border-radius:50%;
-  background:#fff;
-  opacity:.3;
-}
-
-.tear {
-  position:absolute;
-  width:12px;
-  height:25px;
-  background:#6bbcff;
-  border-radius:50%;
-  left:980px;
-  top:440px;
-  opacity:0;
-}
-
-.dark {
-  background:radial-gradient(circle at center,#242424,#050505 75%);
-}
-
-.final {
-  background:radial-gradient(circle,#343027,#080808 75%);
-}
-
+  html, body { margin: 0; background: #070b14; }
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; direction: rtl; color: #fff;
+    font-family: "Noto Sans Arabic", "DejaVu Sans", Arial, sans-serif; background: radial-gradient(ellipse at 50% 30%, #13203d 0%, #070b14 70%); }
+  #grid { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background-size: 60px 60px;
+    background-image: linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px); }
+  #ticker { position: absolute; left: 0; bottom: 0; width: 1920px; height: 64px; overflow: hidden; background: rgba(212,175,55,.08); border-top: 2px solid rgba(212,175,55,.55); }
+  #tk { position: absolute; left: 0; top: 0; height: 64px; display: flex; align-items: center; white-space: nowrap; direction: ltr; font-size: 30px; font-weight: 700; color: #cbd5e1; }
+  #tk span { margin-right: 70px; }
+  .up { color: #34d399; } .dn { color: #fb7185; }
+  .scene { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+  .sv { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+  .sv * { stroke-linecap: round; stroke-linejoin: round; }
+  .ttl { position: absolute; right: 90px; top: 48px; font-size: 62px; font-weight: 800; color: #d4af37; border-bottom: 4px solid rgba(212,175,55,.6); padding-bottom: 8px; opacity: 0; }
+  .cap { position: absolute; left: 150px; right: 150px; top: 835px; text-align: center; font-size: 42px; font-weight: 700; line-height: 1.5; padding: 18px 36px; border-radius: 26px; background: rgba(5,10,20,.8); border: 2px solid rgba(212,175,55,.45); opacity: 0; }
+  .w { display: inline-block; opacity: 0; }
 </style>
 </head>
-
 <body>
+<div id="stage" data-composition-id="trade" data-start="0" data-duration="180" data-width="1920" data-height="1080">
+  <div id="grid"></div>
+  <div id="ticker"><div id="tk"></div></div>
 
-<div id="stage"
- data-composition-id="stickman-story"
- data-start="0"
- data-duration="180"
- data-width="1920"
- data-height="1080">
+  <div id="s1" class="scene clip" data-start="0" data-duration="15" data-track-index="0"><svg class="sv" viewBox="0 0 1920 1080"></svg><div class="ttl"></div></div>
+  <div id="s2" class="scene clip" data-start="15" data-duration="25" data-track-index="0"><svg class="sv" viewBox="0 0 1920 1080"></svg><div class="ttl"></div></div>
+  <div id="s3" class="scene clip" data-start="40" data-duration="25" data-track-index="0"><svg class="sv" viewBox="0 0 1920 1080"></svg><div class="ttl"></div></div>
+  <div id="s4" class="scene clip" data-start="65" data-duration="25" data-track-index="0"><svg class="sv" viewBox="0 0 1920 1080"></svg><div class="ttl"></div></div>
+  <div id="s5" class="scene clip" data-start="90" data-duration="25" data-track-index="0"><svg class="sv" viewBox="0 0 1920 1080"></svg><div class="ttl"></div></div>
+  <div id="s6" class="scene clip" data-start="115" data-duration="20" data-track-index="0"><svg class="sv" viewBox="0 0 1920 1080"></svg><div class="ttl"></div></div>
+  <div id="s7" class="scene clip" data-start="135" data-duration="25" data-track-index="0"><svg class="sv" viewBox="0 0 1920 1080"></svg><div class="ttl"></div></div>
+  <div id="s8" class="scene clip" data-start="160" data-duration="12" data-track-index="0"><svg class="sv" viewBox="0 0 1920 1080"></svg><div class="ttl"></div></div>
+  <div id="s9" class="scene clip" data-start="172" data-duration="8" data-track-index="0"><svg class="sv" viewBox="0 0 1920 1080"></svg><div class="ttl"></div></div>
 
-<!-- STICKMAN -->
-<div id="hero" class="stick">
-<svg viewBox="0 0 180 390">
-  <circle cx="90" cy="55" r="40"/>
-  <path d="M90 95 L90 230"/>
-  <path d="M90 125 L35 205 L15 265"/>
-  <path d="M90 125 L145 205 L165 265"/>
-  <path d="M90 230 L45 310 L25 380"/>
-  <path d="M90 230 L135 310 L155 380"/>
-</svg>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const $ = s => document.querySelector(s);
+    const NS = "http://www.w3.org/2000/svg";
+    const GOLD = "#d4af37", GRN = "#34d399", RED = "#fb7185";
+    function mk(t, a, p) { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
+    function tx(p, x, y, s, z, f, an, w) { const e = mk("text", { x, y, "font-size": z || 36, fill: f || "#e2e8f0", "text-anchor": an || "middle", "font-weight": w || 800 }, p); e.textContent = s; return e; }
+    function rect(p, x, y, w, h, f, s, r, sw) { return mk("rect", { x, y, width: w, height: h, rx: r || 0, fill: f || "none", stroke: s || "none", "stroke-width": sw || 3 }, p); }
+    let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+    // ---- stickman rig (hip = origin, rotation 0 = limbs down) ----
+    function limb(p, x, y, l1, l2, c, w, f) {
+      const a = mk("g", {}, p); gsap.set(a, { x, y, transformOrigin: "0 0" });
+      mk("line", { x1: 0, y1: 0, x2: 0, y2: l1, stroke: c, "stroke-width": w }, a);
+      const b = mk("g", {}, a); gsap.set(b, { y: l1, transformOrigin: "0 0" });
+      mk("line", { x1: 0, y1: 0, x2: 0, y2: l2, stroke: c, "stroke-width": w }, b);
+      if (f) mk("line", { x1: 0, y1: l2, x2: 22, y2: l2, stroke: c, "stroke-width": w }, b);
+      return { a, b };
+    }
+    function stick(svg, c, o) {
+      o = o || {}; const w = 14, r = mk("g", {}, svg);
+      const lL = limb(r, -8, 0, 78, 78, c, w, 1), lR = limb(r, 8, 0, 78, 78, c, w, 1), up = mk("g", {}, r);
+      gsap.set(up, { transformOrigin: "0 0" });
+      mk("line", { x1: 0, y1: 0, x2: 0, y2: -125, stroke: c, "stroke-width": w }, up);
+      if (o.tie) mk("path", { d: "M0 -122L-12 -96L0 -58L12 -96Z", fill: GOLD }, up);
+      const aL = limb(up, 0, -112, 62, 58, c, w), aR = limb(up, 0, -112, 62, 58, c, w), hd = mk("g", {}, up);
+      mk("circle", { cx: 0, cy: -170, r: 40, fill: "#0b1224", stroke: c, "stroke-width": 12 }, hd);
+      mk("circle", { cx: -13, cy: -176, r: 5, fill: c }, hd); mk("circle", { cx: 15, cy: -176, r: 5, fill: c }, hd);
+      mk("path", { d: "M-14 -154Q0 -142 16 -154", fill: "none", stroke: c, "stroke-width": 6 }, hd);
+      gsap.set(r, { transformOrigin: "0 0" });
+      return { r, up, lL, lR, aL, aR, hd };
+    }
+    const place = (s, x, ground, sc, f) => gsap.set(s.r, { x, y: ground - 156 * sc, scaleX: f ? -sc : sc, scaleY: sc });
+    function run(s, t, dur, sp) {
+      const n = Math.ceil(dur / sp), E = "sine.inOut";
+      const leg = (l, f) => {
+        tl.fromTo(l.a, { rotation: f ? -45 : 35 }, { rotation: f ? 35 : -45, duration: sp, repeat: n, yoyo: true, ease: E }, t);
+        tl.fromTo(l.b, { rotation: f ? 5 : 70 }, { rotation: f ? 70 : 5, duration: sp, repeat: n, yoyo: true, ease: E }, t);
+      };
+      leg(s.lL, 1); leg(s.lR, 0);
+      tl.to([s.lL.a, s.lL.b, s.lR.a, s.lR.b], { rotation: 0, duration: .3 }, t + dur);
+    }
+    // ---- charts ----
+    function candles(p, x0, y0, w, h, n, bias) {
+      const d = []; let v = 50;
+      for (let i = 0; i < n; i++) { const o = v, c = v + (rnd() - .5 + (bias || 0)) * 9; d.push([o, c, Math.max(o, c) + rnd() * 4, Math.min(o, c) - rnd() * 4]); v = c; }
+      const mn = Math.min(...d.map(a => a[3])), mx = Math.max(...d.map(a => a[2])), Y = q => y0 + h - (q - mn) / (mx - mn) * h, s = w / n, out = [];
+      d.forEach((a, i) => {
+        const g = mk("g", {}, p), col = a[1] >= a[0] ? GRN : RED, x = x0 + i * s + s / 2;
+        mk("line", { x1: x, x2: x, y1: Y(a[2]), y2: Y(a[3]), stroke: col, "stroke-width": 3 }, g);
+        rect(g, x - s * .3, Y(Math.max(a[0], a[1])), s * .6, Math.max(3, Math.abs(Y(a[0]) - Y(a[1]))), col);
+        gsap.set(g, { svgOrigin: x + " " + (y0 + h) }); out.push(g);
+      });
+      return out;
+    }
+    function line(p, pts, col, w, t, dur) {
+      const path = mk("path", { d: "M" + pts.map(a => a.join(" ")).join("L"), fill: "none", stroke: col, "stroke-width": w || 6, pathLength: 1 }, p);
+      gsap.set(path, { strokeDasharray: "1 2", strokeDashoffset: 1 });
+      tl.to(path, { strokeDashoffset: 0, duration: dur, ease: "none" }, t); return path;
+    }
+    const show = (el, t, d) => tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: d || .5, stagger: .0 }, t);
+    const pop = (el, t, st) => tl.fromTo(el, { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .5, ease: "back.out(1.8)", stagger: st || 0 }, t);
+
+    // ---- scene frame: fade, title, sentence-by-sentence captions ----
+    function sc(id, T, D, title, caps) {
+      const el = $(id);
+      tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: .4 }, T);
+      tl.fromTo(el, { opacity: 1 }, { opacity: 0, duration: .4 }, T + D - .4);
+      tl.fromTo(id + " .sv", { scale: 1 }, { scale: 1.03, duration: D, ease: "none", transformOrigin: "50% 50%" }, T);
+      const t = el.querySelector(".ttl"); t.textContent = title;
+      tl.fromTo(t, { opacity: 0, x: 60 }, { opacity: 1, x: 0, duration: .6, ease: "power3.out" }, T + .3);
+      const N = caps.reduce((a, c) => a + c.split(" ").length, 0), U = D - 2.2; let t0 = T + 1.1;
+      caps.forEach(c => {
+        const ws = c.split(" "), span = U * ws.length / N, d = document.createElement("div"); d.className = "cap"; el.appendChild(d);
+        const sp = ws.map((w, i) => { const s = document.createElement("span"); s.className = "w"; s.textContent = w; d.appendChild(s); if (i < ws.length - 1) d.appendChild(document.createTextNode(" ")); return s; });
+        tl.fromTo(d, { opacity: 0 }, { opacity: 1, duration: .25 }, t0);
+        tl.fromTo(sp, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .2, stagger: span * .7 / ws.length }, t0);
+        tl.to(d, { opacity: 0, duration: .25 }, t0 + span - .3); t0 += span;
+      });
+    }
+
+    // ---- persistent ticker tape (fictional symbols) ----
+    const tk = $("#tk");
+    [0, 1].forEach(() => [["ALFA", "+1.24%", 1], ["BETA", "-0.62%", 0], ["NOVA", "+2.10%", 1], ["ZETA", "-1.35%", 0], ["ORYX", "+0.48%", 1], ["DELT", "+3.02%", 1]].forEach(a => {
+      const s = document.createElement("span"); s.innerHTML = a[0] + ' <b class="' + (a[2] ? "up" : "dn") + '">' + a[1] + "</b>"; tk.appendChild(s);
+    }));
+    tl.fromTo(tk, { x: 0 }, { x: -1560, duration: 24, ease: "none", repeat: 7 }, 0);
+
+    // ================= S1: intro (0-15) =================
+    { const T = 0, sv = $("#s1 .sv");
+      sc("#s1", T, 15, "مقدمة", ["أغلب المبتدئين يدخلون السوق بلا فهم، فيخسرون.", "في هذا الفيديو نشرح التداول من الأساس، خطوة بخطوة."]);
+      const g = mk("g", { opacity: .5 }, sv), cs = candles(g, 160, 150, 1600, 560, 64, .15);
+      tl.fromTo(cs, { scaleY: 0, opacity: 0 }, { scaleY: 1, opacity: 1, duration: .3, stagger: .05 }, T + .4);
+      const pn = mk("g", {}, sv); rect(pn, 360, 300, 1200, 340, "rgba(7,11,20,.82)", GOLD, 36, 3);
+      tx(pn, 960, 500, "التداول", 200, "#fff"); tx(pn, 960, 590, "افهم السوق قبل أن تدخله", 62, GOLD);
+      pop(pn, T + 1.5); gsap.set(pn, { svgOrigin: "960 470" });
+      const a = stick(sv, "#fff", { tie: 1 }); place(a, 1720, 830, 1.1); gsap.set(a.aR.a, { rotation: -115 });
+      const q = tx(sv, 1590, 560, "؟", 140, GOLD); pop(q, T + 3); gsap.set(q, { svgOrigin: "1590 520" });
+    }
+    // ================= S2: what is a stock (15-40) =================
+    { const T = 15, sv = $("#s2 .sv");
+      sc("#s2", T, 25, "ما هو السهم؟", ["السهم هو جزء صغير من ملكية شركة.", "عندما تشتري سهمًا تصبح شريكًا في الشركة بنسبة بسيطة.", "وإذا نجحت الشركة وارتفعت قيمتها، ترتفع قيمة سهمك، والعكس صحيح."]);
+      const b = mk("g", {}, sv); rect(b, 300, 260, 380, 500, "#14213d", GOLD, 12, 4);
+      for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) rect(b, 350 + c * 110, 310 + r * 110, 70, 70, "rgba(212,175,55,.2)", GOLD, 8, 2);
+      tx(b, 490, 215, "شركة", 56, "#fff"); tl.fromTo(b, { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: .8 }, T + .6);
+      const cards = [];
+      for (let i = 0; i < 10; i++) { const g = mk("g", {}, sv); rect(g, 0, 0, 170, 100, "#14213d", GRN, 16, 3); tx(g, 85, 62, "سهم", 44, GRN); gsap.set(g, { transformOrigin: "0 0", opacity: 0 }); cards.push(g); }
+      tl.fromTo(cards, { x: 480, y: 420, scale: .2, opacity: 0 }, { x: i => 880 + (i % 5) * 190, y: i => 250 + Math.floor(i / 5) * 130, scale: 1, opacity: 1, duration: .6, stagger: .2, ease: "back.out(1.4)" }, T + 3.5);
+      const a = stick(sv, "#fff"); place(a, 1350, 830, .9); gsap.set(a.aL.a, { rotation: 155 }); gsap.set(a.aR.a, { rotation: -155 });
+      const ar = mk("g", { opacity: 0 }, sv); mk("line", { x1: 1350, y1: 520, x2: 1580, y2: 400, stroke: GOLD, "stroke-width": 6, "stroke-dasharray": "14 10" }, ar);
+      tx(ar, 1420, 600, "سهمك = حصّة من ملكية الشركة", 42, GOLD); tl.fromTo(ar, { opacity: 0 }, { opacity: 1, duration: .6 }, T + 11);
+      tl.to(cards[9], { scale: 1.12, duration: .5, yoyo: true, repeat: 5 }, T + 11);
+    }
+    // ================= S3: the exchange (40-65) =================
+    { const T = 40, sv = $("#s3 .sv");
+      sc("#s3", T, 25, "ما هي البورصة؟", ["البورصة سوق منظّم يجمع المشترين والبائعين في مكان واحد.", "وتتم الصفقة عندما يتفق الطرفان على سعر واحد."]);
+      rect(sv, 640, 150, 640, 260, "#0f172a", GOLD, 24, 4); tx(sv, 960, 215, "البورصة", 54, GOLD);
+      const ps = [["10.40", T + 1.5, T + 10], ["10.10", T + 10.2, T + 14], ["10.00", T + 14.2, 999]].map(a => { const e = tx(sv, 960, 345, a[0], 100, "#fff"); gsap.set(e, { opacity: 0 }); tl.fromTo(e, { opacity: 0 }, { opacity: 1, duration: .3 }, a[1]); if (a[2] < 999) tl.to(e, { opacity: 0, duration: .2 }, a[2]); return e; });
+      const buyers = [], sellers = [];
+      for (let i = 0; i < 4; i++) {
+        const b = stick(sv, GRN), s = stick(sv, RED); place(b, 200 + i * 130, 830, .62); place(s, 1330 + i * 130, 830, .62, 1); buyers.push(b); sellers.push(s);
+        [[b, 200 + i * 130, "شراء", GRN], [s, 1330 + i * 130, "بيع", RED]].forEach(o => { const g = mk("g", {}, sv); rect(g, o[1] - 55, 520, 110, 52, o[3], null, 12); tx(g, o[1], 558, o[2], 32, "#07130d"); gsap.set(g, { opacity: 0, svgOrigin: o[1] + " 572" }); o.push(g); pop(g, T + 3 + i * .3); if (i === 3 && o[2] === "شراء" || i === 0 && o[2] === "بيع") tl.to(g, { opacity: 0, duration: .2 }, T + 11.5); });
+      }
+      tl.to(buyers[3].r, { x: 880, duration: 2.2, ease: "none" }, T + 12); run(buyers[3], T + 12, 2.2, .18);
+      tl.to(sellers[0].r, { x: 1040, duration: 2.2, ease: "none" }, T + 12); run(sellers[0], T + 12, 2.2, .18);
+      const ok = mk("g", {}, sv); mk("circle", { cx: 960, cy: 500, r: 44, fill: GRN }, ok); mk("path", { d: "M938 500L955 518L986 482", fill: "none", stroke: "#07130d", "stroke-width": 10 }, ok);
+      tx(ok, 960, 592, "تمّت الصفقة", 48, GOLD); gsap.set(ok, { svgOrigin: "960 500" }); pop(ok, T + 14.5);
+    }
+    // ================= S4: supply & demand (65-90) =================
+    { const T = 65, sv = $("#s4 .sv");
+      sc("#s4", T, 25, "لماذا يتحرك السعر؟", ["السعر يتحرك بسبب العرض والطلب.", "إذا زاد عدد المشترين عن البائعين، يرتفع السعر.", "وإذا زاد عدد البائعين، ينخفض السعر."]);
+      mk("polygon", { points: "515,800 605,800 560,735", fill: GOLD }, sv);
+      const pl = mk("g", {}, sv); gsap.set(pl, { x: 560, y: 735, transformOrigin: "0 0" }); rect(pl, -400, -16, 800, 16, GOLD, null, 8);
+      const L = [], R = [];
+      for (let i = 0; i < 5; i++) { L.push(rect(pl, -360, -16 - (i + 1) * 62, 64, 56, GRN, null, 10)); R.push(rect(pl, 296, -16 - (i + 1) * 62, 64, 56, RED, null, 10)); }
+      tx(pl, -328, -16 - 5 * 62 - 24, "مشترون", 44, GRN); tx(pl, 328, -16 - 5 * 62 - 24, "بائعون", 44, RED);
+      gsap.set(R.slice(2), { opacity: 0 });
+      rect(sv, 1020, 190, 780, 560, "#0f172a", "#334155", 24, 2);
+      const ga = tx(sv, 1410, 260, "الطلب أكبر ← السعر يرتفع", 42, GRN), gb = tx(sv, 1410, 260, "العرض أكبر ← السعر ينخفض", 42, RED);
+      gsap.set([ga, gb], { opacity: 0 });
+      tl.to(pl, { rotation: -9, duration: .9, ease: "back.out(1.5)" }, T + 4);
+      line(sv, [[1060, 650], [1200, 600], [1330, 480], [1460, 430], [1560, 370]], GRN, 8, T + 4.5, 7.5);
+      show(ga, T + 6); tl.to(ga, { opacity: 0, duration: .3 }, T + 13);
+      tl.to(L.slice(2), { opacity: 0, duration: .4 }, T + 13); tl.to(R.slice(2), { opacity: 1, duration: .4 }, T + 13);
+      tl.to(pl, { rotation: 9, duration: .9, ease: "back.out(1.5)" }, T + 13.2);
+      line(sv, [[1560, 370], [1640, 460], [1720, 570], [1780, 660]], RED, 8, T + 13.5, 6.5); show(gb, T + 15);
+    }
+    // ================= S5: candlesticks (90-115) =================
+    { const T = 90, sv = $("#s5 .sv");
+      sc("#s5", T, 25, "قراءة الشموع", ["الشموع اليابانية تُظهر حركة السعر خلال فترة محددة: الفتح والإغلاق وأعلى وأدنى سعر.", "الشمعة الخضراء تعني غالبًا أن السعر أُغلق أعلى من فتحه، والحمراء عكس ذلك."]);
+      rect(sv, 180, 170, 760, 620, "#0f172a", "#334155", 24, 2);
+      const g = mk("g", {}, sv); mk("line", { x1: 380, x2: 380, y1: 230, y2: 710, stroke: GRN, "stroke-width": 10 }, g); rect(g, 310, 370, 140, 250, GRN);
+      gsap.set(g, { svgOrigin: "380 470", opacity: 0 }); tl.fromTo(g, { opacity: 0, scale: .7 }, { opacity: 1, scale: 1, duration: .7, ease: "back.out(1.6)" }, T + 1);
+      [["أعلى سعر", 230, "#e2e8f0"], ["الإغلاق", 370, GRN], ["الفتح", 620, GRN], ["أدنى سعر", 710, "#e2e8f0"]].forEach((a, i) => {
+        const l = mk("g", {}, sv); mk("line", { x1: 465, x2: 560, y1: a[1], y2: a[1], stroke: "#94a3b8", "stroke-width": 3, "stroke-dasharray": "10 8" }, l); tx(l, 580, a[1] + 14, a[0], 44, a[2], "start");
+        gsap.set(l, { opacity: 0 }); tl.fromTo(l, { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: .5 }, T + 3.5 + i * 1.4);
+      });
+      [[1250, GRN, "صاعدة", "الإغلاق أعلى من الفتح"], [1600, RED, "هابطة", "الإغلاق أدنى من الفتح"]].forEach((a, i) => {
+        const e = mk("g", {}, sv); mk("line", { x1: a[0], x2: a[0], y1: 300, y2: 620, stroke: a[1], "stroke-width": 8 }, e); rect(e, a[0] - 45, 380, 90, 160, a[1]);
+        tx(e, a[0], 710, a[2], 56, a[1]); tx(e, a[0], 765, a[3], 32, "#94a3b8"); gsap.set(e, { svgOrigin: a[0] + " 460" }); pop(e, T + 10 + i * 2.5);
+      });
+    }
+    // ================= S6: trading platform (115-135) =================
+    { const T = 115, sv = $("#s6 .sv");
+      sc("#s6", T, 20, "منصات التداول", ["عبر منصة وسيط مرخّص، تفتح حسابًا وتتابع الأسعار.", "وتنفّذ أوامر الشراء والبيع بنفسك.", "أمر السوق يُنفَّذ فورًا بالسعر المتاح، أما الأمر المحدد فيُنفَّذ عند سعرك فقط."]);
+      const wn = mk("g", {}, sv); rect(wn, 330, 110, 1320, 700, "#0b1220", GOLD, 24, 4); rect(wn, 330, 110, 1320, 60, "#14213d", null, 24);
+      [RED, "#fbbf24", GRN].forEach((c, i) => mk("circle", { cx: 380 + i * 36, cy: 140, r: 10, fill: c }, wn)); tx(wn, 990, 152, "منصة التداول", 32, "#94a3b8");
+      tl.fromTo(wn, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .8 }, T + .6);
+      const cs = candles(sv, 370, 230, 780, 420, 30, .1); tl.fromTo(cs, { scaleY: 0, opacity: 0 }, { scaleY: 1, opacity: 1, duration: .3, stagger: .08 }, T + 2);
+      [["ALFA", "12.40", "+1.2%", 1], ["BETA", "8.15", "-0.6%", 0], ["NOVA", "31.90", "+2.1%", 1], ["ZETA", "5.72", "-1.3%", 0], ["ORYX", "19.05", "+0.5%", 1]].forEach((a, i) => {
+        const y = 240 + i * 90, c = a[3] ? GRN : RED; tx(sv, 1450, y, a[0], 32, "#e2e8f0", "start"); tx(sv, 1630, y, a[2], 28, c, "end"); tx(sv, 1630, y + 34, a[1], 26, "#94a3b8", "end");
+      });
+      tx(sv, 1300, 230, "كمية", 34, "#94a3b8"); rect(sv, 1190, 250, 230, 60, "#14213d", "#334155", 12, 2);
+      const bb = mk("g", {}, sv); rect(bb, 1190, 560, 230, 80, GRN, null, 16); tx(bb, 1305, 612, "شراء", 44, "#07130d"); gsap.set(bb, { svgOrigin: "1305 600" });
+      const sb = mk("g", {}, sv); rect(sb, 1190, 660, 230, 80, RED, null, 16); tx(sb, 1305, 712, "بيع", 44, "#2a0710");
+      const a = stick(sv, "#fff", { tie: 1 }); place(a, 170, 830, .95); gsap.set(a.aR.a, { rotation: -80 });
+      const cur = mk("polygon", { points: "0,0 0,34 10,26 17,40 24,37 17,23 30,23", fill: "#fff", stroke: "#000", "stroke-width": 2 }, sv); gsap.set(cur, { x: 320, y: 700, opacity: 0 });
+      tl.to(cur, { opacity: 1, duration: .3 }, T + 6.7); tl.to(cur, { x: 1290, y: 590, duration: 2.4, ease: "power2.inOut" }, T + 7);
+      const rip = mk("circle", { cx: 1305, cy: 600, r: 10, fill: "none", stroke: "#fff", "stroke-width": 4, opacity: 0 }, sv);
+      tl.fromTo(rip, { attr: { r: 10 }, opacity: .9 }, { attr: { r: 90 }, opacity: 0, duration: .7 }, T + 9.5);
+      tl.to(bb, { scale: .93, duration: .12, yoyo: true, repeat: 1 }, T + 9.5);
+      const ts = mk("g", {}, sv); rect(ts, 640, 700, 420, 64, "rgba(52,211,153,.18)", GRN, 14, 3); tx(ts, 850, 744, "تم تنفيذ أمر الشراء", 36, GRN); tl.fromTo(ts, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .5 }, T + 10.3);
+    }
+    // ================= S7: risk management (135-160) =================
+    { const T = 135, sv = $("#s7 .sv");
+      sc("#s7", T, 25, "إدارة المخاطر", ["أهم قاعدة هي إدارة المخاطر.", "حدّد قبل الدخول مقدار ما أنت مستعد لخسارته، وضع أمر وقف الخسارة.", "وتقول قاعدة شائعة ألا تخاطر بأكثر من واحد إلى اثنين بالمئة من رأس مالك في الصفقة."]);
+      const cd = mk("g", {}, sv); rect(cd, 150, 180, 620, 300, "#14213d", GOLD, 28, 4);
+      tx(cd, 460, 255, "رأس المال: ١٠٬٠٠٠", 42, "#fff"); tx(cd, 460, 375, "١٪ – ٢٪", 120, GOLD); tx(cd, 460, 440, "أقصى خسارة للصفقة الواحدة", 36, "#94a3b8"); pop(cd, T + 1.2); gsap.set(cd, { svgOrigin: "460 330" });
+      rect(sv, 900, 160, 880, 600, "#0f172a", "#334155", 24, 2);
+      [[290, GRN, "هدف الربح"], [460, "#e2e8f0", "الدخول"], [620, RED, "وقف الخسارة"]].forEach((a, i) => {
+        const l = mk("g", {}, sv); mk("line", { x1: 940, x2: 1740, y1: a[0], y2: a[0], stroke: a[1], "stroke-width": 4, "stroke-dasharray": "16 12" }, l); tx(l, 1740, a[0] - 14, a[2], 36, a[1], "end");
+        gsap.set(l, { opacity: 0 }); tl.fromTo(l, { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: .6 }, T + 5 + i * 1.2);
+      });
+      line(sv, [[960, 460], [1060, 420], [1160, 500], [1260, 380], [1360, 470], [1440, 560], [1520, 620]], "#fff", 7, T + 9.5, 5);
+      const xm = mk("g", {}, sv); mk("line", { x1: 1495, y1: 595, x2: 1545, y2: 645, stroke: RED, "stroke-width": 10 }, xm); mk("line", { x1: 1545, y1: 595, x2: 1495, y2: 645, stroke: RED, "stroke-width": 10 }, xm);
+      tx(xm, 1520, 700, "خروج بخسارة محدودة", 38, RED); gsap.set(xm, { svgOrigin: "1520 620" }); pop(xm, T + 14.7);
+      const a = stick(sv, "#fff"); place(a, 470, 830, .85); gsap.set(a.aL.a, { rotation: 25 });
+      const sh = mk("g", {}, sv); mk("path", { d: "M0 0L100 0L100 90Q50 145 0 90Z", fill: "rgba(212,175,55,.3)", stroke: GOLD, "stroke-width": 6 }, sh); tx(sh, 50, 70, "حماية", 30, GOLD);
+      gsap.set(sh, { x: 340, y: 590, svgOrigin: "390 640", opacity: 0 }); pop(sh, T + 10);
+    }
+    // ================= S8: common mistakes (160-172) =================
+    { const T = 160, sv = $("#s8 .sv");
+      sc("#s8", T, 12, "أخطاء شائعة", ["من الأخطاء الشائعة: التداول بدافع الطمع أو الخوف.", "واستخدام رافعة مالية كبيرة تضخّم الخسائر كما تضخّم الأرباح."]);
+      [["الطمع", "مطاردة الربح السريع"], ["الخوف", "البيع بذعر عند أي هبوط"], ["رافعة كبيرة", "تضخّم الخسارة كما الربح"]].forEach((a, i) => {
+        const cx = 410 + i * 550, g = mk("g", {}, sv); rect(g, cx - 240, 180, 480, 500, "#14213d", GOLD, 28, 4); tx(g, cx, 265, a[0], 56, "#fff");
+        if (i === 0) [0, 1, 2].forEach(k => { mk("circle", { cx: cx - 70 + k * 70, cy: 420 - (k === 1 ? 30 : 0), r: 38, fill: "rgba(212,175,55,.3)", stroke: GOLD, "stroke-width": 5 }, g); });
+        if (i === 1) mk("polygon", { points: (cx - 70) + ",340 " + (cx + 70) + ",340 " + (cx + 70) + ",420 " + (cx + 110) + ",420 " + cx + ",510 " + (cx - 110) + ",420 " + (cx - 70) + ",420", fill: RED }, g);
+        if (i === 2) tx(g, cx, 460, "×50", 150, GOLD);
+        mk("line", { x1: cx - 90, y1: 330, x2: cx + 90, y2: 500, stroke: RED, "stroke-width": 14, opacity: .9 }, g); mk("line", { x1: cx + 90, y1: 330, x2: cx - 90, y2: 500, stroke: RED, "stroke-width": 14, opacity: .9 }, g);
+        tx(g, cx, 620, a[1], 34, "#94a3b8"); gsap.set(g, { svgOrigin: cx + " 430" }); pop(g, T + 2 + i * 1.8);
+      });
+    }
+    // ================= S9: outro (172-180) =================
+    { const T = 172, sv = $("#s9 .sv");
+      sc("#s9", T, 8, "الخلاصة", ["تعلّم أولًا، وجرّب حسابًا تجريبيًا، ثم ابدأ بمبلغ تتحمّل خسارته."]);
+      const t1 = tx(sv, 900, 300, "تعلّم أولًا… ثم ابدأ", 120, "#fff"), t2 = tx(sv, 900, 430, "جرّب حسابًا تجريبيًا قبل المال الحقيقي", 56, GOLD), t3 = tx(sv, 900, 520, "وابدأ بمبلغ تتحمّل خسارته", 56, "#cbd5e1");
+      tl.fromTo([t1, t2, t3], { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .6, stagger: .35, ease: "power3.out" }, T + .8);
+      tx(sv, 960, 760, "محتوى تعليمي وليس نصيحة استثمارية. التداول ينطوي على مخاطر قد تؤدي إلى خسارة رأس المال.", 32, "#94a3b8");
+      const a = stick(sv, "#fff", { tie: 1 }); place(a, 1730, 800, .8); gsap.set(a.aR.a, { rotation: -150 });
+      tl.fromTo(a.aR.b, { rotation: -25 }, { rotation: 25, duration: .25, repeat: 14, yoyo: true }, T + 1);
+    }
+
+    window.__timelines = window.__timelines || {};
+    window.__timelines.trade = tl;
+  </script>
 </div>
-
-<!-- SCENE 1 -->
-<section class="scene" id="s1">
-  <div class="light"></div>
-  <div class="floor"></div>
-  <h1 class="title">كان لديه حلم...</h1>
-  <div class="caption">
-    في عالم لا يسمع فيه أحد صوتك...
-    <br>كان هناك شخص يحلم بحياة أفضل.
-  </div>
-</section>
-
-<!-- SCENE 2 -->
-<section class="scene dark" id="s2">
-  <div class="light"></div>
-  <div class="floor"></div>
-  <h1 class="title">لكنه كان وحيداً</h1>
-  <div class="caption">
-    لم يكن لديه من يشجعه.
-    <br>لم يكن هناك من يقول له: أنت تستطيع.
-  </div>
-</section>
-
-<!-- SCENE 3 -->
-<section class="scene" id="s3">
-  <div class="floor"></div>
-  <h1 class="title">حاول... وفشل</h1>
-  <div class="caption">
-    سقط مرة...
-    <br>ثم مرتين...
-    <br>ثم فقد ثقته بنفسه.
-  </div>
-</section>
-
-<!-- SCENE 4 -->
-<section class="scene dark" id="s4">
-  <div class="floor"></div>
-  <h1 class="title">حتى أقرب الناس لم يفهموه</h1>
-  <div class="caption">
-    قالوا له: توقف، أنت تضيع وقتك.
-    <br>لكنه كان يخفي ألماً لا يراه أحد.
-  </div>
-</section>
-
-<!-- SCENE 5 -->
-<section class="scene" id="s5">
-  <div class="light"></div>
-  <div class="floor"></div>
-  <h1 class="title gold">لكنه قرر أن ينهض!</h1>
-  <div class="caption">
-    وفي ليلة مظلمة...
-    <br>قرر أن يحاول مرة أخيرة.
-  </div>
-</section>
-
-<!-- SCENE 6 -->
-<section class="scene final" id="s6">
-  <div class="light"></div>
-  <div class="floor"></div>
-  <h1 class="title gold">لم تكن النهاية...</h1>
-  <div class="caption">
-    لقد أصبح أقوى من الأمس.
-    <br><br>
-    <span class="gold">
-    لا تستسلم... حتى لو لم يؤمن بك أحد.
-    </span>
-    <br><br>
-    <span class="small">قد تكون قصتك الملهمة لم تبدأ بعد.</span>
-  </div>
-</section>
-
-</div>
-
-<script>
-const tl = gsap.timeline({paused:true});
-
-const hero = document.querySelector("#hero");
-
-const scenes = [
-  {id:"#s1",start:0},
-  {id:"#s2",start:30},
-  {id:"#s3",start:60},
-  {id:"#s4",start:90},
-  {id:"#s5",start:120},
-  {id:"#s6",start:150}
-];
-
-// المشاهد الستة
-scenes.forEach((scene,i)=>{
-  const el = document.querySelector(scene.id);
-  const title = el.querySelector(".title");
-  const caption = el.querySelector(".caption");
-
-  tl.set(el,{opacity:1},scene.start);
-
-  tl.fromTo(title,
-    {opacity:0,y:50},
-    {opacity:1,y:0,duration:2},
-    scene.start+2
-  );
-
-  tl.fromTo(caption,
-    {opacity:0,y:35},
-    {opacity:1,y:0,duration:2},
-    scene.start+7
-  );
-
-  tl.to(caption,{
-    opacity:0,
-    duration:1
-  },scene.start+26);
-
-  if(i!==5){
-    tl.to(el,{opacity:0,duration:1.5},scene.start+28.5);
-  }
-});
-
-// حركة الشخصية
-tl.fromTo(hero,
-  {x:-500,y:0,scale:1},
-  {x:0,y:0,scale:1,duration:8,ease:"power2.out"},
-  0
-);
-
-// الوحدة
-tl.to(hero,{x:-100,duration:10},30);
-tl.to(hero,{scale:.85,y:20,duration:5},35);
-
-// السقوط
-tl.to(hero,{
-  rotation:80,
-  x:-150,
-  duration:3,
-  ease:"power2.in"
-},65);
-
-tl.to(hero,{
-  rotation:90,
-  duration:10
-},68);
-
-// الانكسار
-tl.to(hero,{
-  rotation:110,
-  scale:.8,
-  duration:5
-},95);
-
-// النهوض
-tl.to(hero,{
-  rotation:0,
-  scale:1,
-  x:0,
-  y:-30,
-  duration:5,
-  ease:"power3.out"
-},125);
-
-// المشي نحو الضوء
-tl.to(hero,{
-  x:400,
-  y:-10,
-  duration:18,
-  ease:"power1.inOut"
-},155);
-
-// إضافة جسيمات متحركة
-const stage=document.querySelector("#stage");
-
-for(let i=0;i<45;i++){
-  const p=document.createElement("div");
-  p.className="particle";
-  p.style.left=Math.random()*100+"%";
-  p.style.top=Math.random()*100+"%";
-  stage.appendChild(p);
-
-  tl.fromTo(p,
-    {opacity:.1,y:0},
-    {opacity:.7,y:-100,duration:8,
-     repeat:20,yoyo:true,ease:"sine.inOut"},
-    0
-  );
-}
-
-// تسجيل الخط الزمني لـ HyperFrames
-window.__timelines=window.__timelines||{};
-window.__timelines["stickman-story"]=tl;
-
-</script>
-
 </body>
 </html>
