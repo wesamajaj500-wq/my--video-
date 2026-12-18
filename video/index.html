@@ -1,216 +1,358 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8" />
-<title>Stickman</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لا أحد يرى معركتك - Stickman</title>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+
 <style>
-  html, body { margin: 0; background: #0b1020; }
-  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; direction: rtl; font-family: "Noto Sans Arabic", "DejaVu Sans", Arial, sans-serif; }
-  .scene { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
-  #s1 { background: linear-gradient(#1b2347, #0f1630); }
-  #s2, #s3 { background: linear-gradient(#ffb36b, #ff6b6b 55%, #6b3fa0); }
-  #s4 { background: linear-gradient(#eef2f9, #b9c6dc); }
-  #s5 { background: linear-gradient(#0b1020, #1e1b4b); }
-  .sv { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
-  .sv * { stroke-linecap: round; stroke-linejoin: round; }
-  .bubble { position: absolute; background: #fff; color: #111827; font-weight: 800; font-size: 58px; line-height: 1.4; padding: 22px 38px; border-radius: 44px; text-align: center; opacity: 0; box-shadow: 0 10px 0 rgba(0,0,0,.25); }
-  .bubble:after { content: ""; position: absolute; bottom: -34px; left: 70px; border: 20px solid transparent; border-top: 36px solid #fff; border-bottom: 0; }
-  .big { position: absolute; left: 60px; right: 60px; text-align: center; font-weight: 800; color: #fff; opacity: 0; }
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  background:#000;
+  overflow:hidden;
+  font-family:Arial,sans-serif;
+}
+
+#stage {
+  width:1920px;
+  height:1080px;
+  position:relative;
+  overflow:hidden;
+  background:#080a10;
+  color:white;
+}
+
+.scene {
+  position:absolute;
+  inset:0;
+  opacity:0;
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse at 50% 55%,#242b3b 0%,#10131c 50%,#030407 100%);
+}
+
+.scene.active { opacity:1; }
+
+.light {
+  position:absolute;
+  width:900px;
+  height:900px;
+  border-radius:50%;
+  background:radial-gradient(circle,#ffffff15,transparent 70%);
+  top:100px;
+  left:510px;
+}
+
+.floor {
+  position:absolute;
+  bottom:180px;
+  width:100%;
+  height:3px;
+  background:#ffffff45;
+  box-shadow:0 0 25px #ffffff33;
+}
+
+.stick {
+  position:absolute;
+  width:180px;
+  height:390px;
+  bottom:183px;
+  left:870px;
+  transform-origin:bottom center;
+}
+
+.stick svg {
+  width:100%;
+  height:100%;
+  overflow:visible;
+}
+
+.stick path,.stick circle {
+  stroke:white;
+  stroke-width:12;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  fill:none;
+}
+
+.stick circle { fill:#080a10; }
+
+.title {
+  position:absolute;
+  width:100%;
+  top:145px;
+  text-align:center;
+  font-size:75px;
+  font-weight:900;
+  color:white;
+  opacity:0;
+  text-shadow:0 0 30px #ffffff55;
+}
+
+.caption {
+  position:absolute;
+  width:1500px;
+  left:210px;
+  bottom:60px;
+  text-align:center;
+  font-size:42px;
+  line-height:1.6;
+  color:#ddd;
+  opacity:0;
+}
+
+.gold { color:#f4c76b; }
+
+.small {
+  font-size:30px;
+  color:#aaa;
+}
+
+.particle {
+  position:absolute;
+  width:5px;
+  height:5px;
+  border-radius:50%;
+  background:#fff;
+  opacity:.3;
+}
+
+.tear {
+  position:absolute;
+  width:12px;
+  height:25px;
+  background:#6bbcff;
+  border-radius:50%;
+  left:980px;
+  top:440px;
+  opacity:0;
+}
+
+.dark {
+  background:radial-gradient(circle at center,#242424,#050505 75%);
+}
+
+.final {
+  background:radial-gradient(circle,#343027,#080808 75%);
+}
+
 </style>
 </head>
+
 <body>
-<div id="stage" data-composition-id="stick" data-start="0" data-duration="32" data-width="1080" data-height="1920">
 
-  <div id="s1" class="scene clip" data-start="0" data-duration="6" data-track-index="0">
-    <svg class="sv" viewBox="0 0 1080 1920">
-      <circle cx="900" cy="420" r="70" fill="#fde68a" opacity=".9"/>
-      <g fill="#fff" opacity=".7"><circle cx="200" cy="300" r="4"/><circle cx="420" cy="520" r="3"/><circle cx="700" cy="260" r="4"/><circle cx="120" cy="640" r="3"/></g>
-      <rect x="120" y="1255" width="840" height="40" rx="14" fill="#7c93d8"/><rect x="120" y="1295" width="840" height="30" fill="#3b4a8a"/>
-      <rect x="140" y="1325" width="30" height="75" fill="#3b4a8a"/><rect x="910" y="1325" width="30" height="75" fill="#3b4a8a"/>
-      <rect x="130" y="1195" width="230" height="64" rx="30" fill="#fff"/>
-      <rect x="0" y="1400" width="1080" height="520" fill="#0a0f24"/>
-      <g id="clk"><circle cx="0" cy="0" r="70" fill="#fde68a" stroke="#92400e" stroke-width="10"/><circle cx="-45" cy="-68" r="22" fill="#ef4444"/><circle cx="45" cy="-68" r="22" fill="#ef4444"/><line x1="0" y1="0" x2="0" y2="-45" stroke="#111" stroke-width="8"/><line x1="0" y1="0" x2="30" y2="10" stroke="#111" stroke-width="8"/></g>
-      <g fill="#fff" font-size="70" font-weight="800" style="direction:ltr"><text class="z" x="380" y="1120">Z</text><text class="z" x="430" y="1090">Z</text><text class="z" x="480" y="1060">Z</text></g>
-    </svg>
-    <div class="big" id="t1" style="top:170px;font-size:130px">ستيكمان</div>
-    <div class="big" id="t1b" style="top:340px;font-size:56px;color:#a5b4fc">الحلقة ١ : المنبّه</div>
-    <div class="big" id="ring" style="top:640px;font-size:96px;color:#fde68a">رنننن!</div>
-    <div class="bubble" id="b1" style="top:560px;left:250px">تأخرت! يا ويلي!!</div>
-  </div>
+<div id="stage"
+ data-composition-id="stickman-story"
+ data-start="0"
+ data-duration="180"
+ data-width="1920"
+ data-height="1080">
 
-  <div id="s2" class="scene clip" data-start="6" data-duration="8" data-track-index="0">
-    <svg class="sv" viewBox="0 0 1080 1920"></svg>
-    <div class="bubble" id="b2" style="top:640px;left:520px">الدوام!!</div>
-  </div>
-
-  <div id="s3" class="scene clip" data-start="14" data-duration="6" data-track-index="0">
-    <svg class="sv" viewBox="0 0 1080 1920"></svg>
-    <div class="bubble" id="b3" style="top:900px;left:330px">آخ!!</div>
-  </div>
-
-  <div id="s4" class="scene clip" data-start="20" data-duration="7" data-track-index="0">
-    <svg class="sv" viewBox="0 0 1080 1920">
-      <rect x="0" y="1400" width="1080" height="520" fill="#94a3b8"/>
-      <rect x="40" y="800" width="220" height="600" rx="10" fill="#8b5e3c"/><circle cx="225" cy="1100" r="14" fill="#fcd34d"/>
-      <circle cx="560" cy="520" r="95" fill="#fff" stroke="#1e293b" stroke-width="12"/>
-      <g id="hm"><line x1="0" y1="0" x2="0" y2="-70" stroke="#1e293b" stroke-width="7"/></g>
-      <g id="hh"><line x1="0" y1="0" x2="40" y2="0" stroke="#ef4444" stroke-width="10"/></g>
-    </svg>
-    <div class="bubble" id="b4" style="top:430px;left:640px">تأخرت ساعة كاملة!</div>
-    <div class="bubble" id="b5" style="top:800px;left:70px;font-size:50px">الشارع كان مزدحم…</div>
-  </div>
-
-  <div id="s5" class="scene clip" data-start="27" data-duration="5" data-track-index="0">
-    <svg class="sv" viewBox="0 0 1080 1920"><rect x="0" y="1560" width="1080" height="360" fill="#14123a"/></svg>
-    <div class="big" id="e1" style="top:520px;font-size:100px;line-height:1.4">نم بدري… وصحّ بدري</div>
-    <div class="big" id="e2" style="top:900px;font-size:58px;color:#a5b4fc">تابعني للحلقة الجاية</div>
-  </div>
-
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
-  <script>
-    const tl = gsap.timeline({ paused: true });
-    const $ = s => document.querySelector(s);
-    const NS = "http://www.w3.org/2000/svg";
-    function mk(t, a, p) { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; }
-    function limb(p, x, y, l1, l2, c, w, foot) {
-      const a = mk("g", {}, p); gsap.set(a, { x, y, transformOrigin: "0 0" });
-      mk("line", { x1: 0, y1: 0, x2: 0, y2: l1, stroke: c, "stroke-width": w }, a);
-      const b = mk("g", {}, a); gsap.set(b, { y: l1, transformOrigin: "0 0" });
-      mk("line", { x1: 0, y1: 0, x2: 0, y2: l2, stroke: c, "stroke-width": w }, b);
-      if (foot) mk("line", { x1: 0, y1: l2, x2: 22, y2: l2, stroke: c, "stroke-width": w }, b);
-      return { a, b };
-    }
-    // jointed stickman: hip is the origin, rotation 0 = limbs point down
-    function stick(svg, c, o) {
-      o = o || {}; const w = 14; const r = mk("g", {}, svg);
-      const lL = limb(r, -8, 0, 78, 78, c, w, 1), lR = limb(r, 8, 0, 78, 78, c, w, 1);
-      const up = mk("g", {}, r); gsap.set(up, { transformOrigin: "0 0" });
-      mk("line", { x1: 0, y1: 0, x2: 0, y2: -125, stroke: c, "stroke-width": w }, up);
-      if (o.tie) mk("path", { d: "M0 -122L-12 -96L0 -58L12 -96Z", fill: "#ef4444" }, up);
-      const aL = limb(up, 0, -112, 62, 58, c, w), aR = limb(up, 0, -112, 62, 58, c, w);
-      const hd = mk("g", {}, up);
-      mk("circle", { cx: 0, cy: -170, r: 40, fill: o.fill || "#0f172a", stroke: c, "stroke-width": 12 }, hd);
-      mk("circle", { cx: -13, cy: -176, r: 5, fill: c }, hd); mk("circle", { cx: 15, cy: -176, r: 5, fill: c }, hd);
-      const sm = mk("path", { d: "M-14 -154Q0 -142 16 -154", fill: "none", stroke: c, "stroke-width": 6 }, hd);
-      const op = mk("ellipse", { cx: 2, cy: -152, rx: 11, ry: 13, fill: c, opacity: 0 }, hd);
-      const br = mk("g", { opacity: 0 }, hd);
-      mk("line", { x1: -26, y1: -198, x2: -2, y2: -188, stroke: c, "stroke-width": 7 }, br);
-      mk("line", { x1: 30, y1: -198, x2: 6, y2: -188, stroke: c, "stroke-width": 7 }, br);
-      gsap.set(r, { transformOrigin: "0 0" });
-      return { r, up, lL, lR, aL, aR, hd, sm, op, br };
-    }
-    function place(s, x, y, sc, flip) { gsap.set(s.r, { x, y, scaleX: flip ? -sc : sc, scaleY: sc }); }
-    function run(s, t, dur, sp, lean) {
-      const n = Math.ceil(dur / sp), E = "sine.inOut";
-      const leg = (l, f) => {
-        tl.fromTo(l.a, { rotation: f ? -50 : 40 }, { rotation: f ? 40 : -50, duration: sp, repeat: n, yoyo: true, ease: E }, t);
-        tl.fromTo(l.b, { rotation: f ? 5 : 80 }, { rotation: f ? 80 : 5, duration: sp, repeat: n, yoyo: true, ease: E }, t);
-      };
-      const arm = (a, f) => {
-        tl.fromTo(a.a, { rotation: f ? 45 : -45 }, { rotation: f ? -45 : 45, duration: sp, repeat: n, yoyo: true, ease: E }, t);
-        tl.set(a.b, { rotation: -60 }, t);
-      };
-      leg(s.lL, 1); leg(s.lR, 0); arm(s.aL, 1); arm(s.aR, 0);
-      tl.to(s.up, { rotation: lean || 0, duration: .2 }, t);
-      tl.fromTo(s.up, { y: 0 }, { y: -12, duration: sp / 2, repeat: n * 2, yoyo: true, ease: E }, t);
-    }
-    function city(svg) {
-      mk("circle", { cx: 800, cy: 980, r: 140, fill: "#fde68a", opacity: .9 }, svg);
-      [["l1", "#7a4f9e", 1.35], ["l2", "#3b2160", .85]].forEach(d => {
-        const g = mk("g", { class: d[0] }, svg);
-        for (let k = 0; k < 2; k++) for (let i = 0; i < 9; i++) {
-          const h = (220 + ((i * 97) % 7) * 60) * d[2];
-          mk("rect", { x: k * 1080 + i * 120, y: 1400 - h, width: 108, height: h, fill: d[1] }, g);
-        }
-      });
-      mk("rect", { x: 0, y: 1400, width: 1080, height: 520, fill: "#2a1b45" }, svg);
-      const dash = mk("g", { class: "dash" }, svg);
-      for (let i = 0; i < 14; i++) mk("rect", { x: i * 180, y: 1560, width: 90, height: 14, fill: "#c4b5fd", opacity: .5 }, dash);
-    }
-    function fade(id, T, D) {
-      tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: .3 }, T);
-      tl.fromTo(id, { opacity: 1 }, { opacity: 0, duration: .3 }, T + D - .3);
-      tl.fromTo(id + " .sv", { scale: 1 }, { scale: 1.05, duration: D, ease: "none", transformOrigin: "50% 60%" }, T);
-    }
-    const pop = (id, t) => tl.fromTo(id, { opacity: 0, scale: .3, transformOrigin: "50% 100%" }, { opacity: 1, scale: 1, duration: .35, ease: "back.out(2.5)" }, t);
-    const shock = (s, t) => { tl.set(s.sm, { opacity: 0 }, t); tl.set(s.op, { opacity: 1 }, t); };
-
-    // ---------- Scene 1: alarm clock (0-6) ----------
-    fade("#s1", 0, 6);
-    const a = stick($("#s1 .sv"), "#fff"); place(a, 600, 1230, 1.5); gsap.set(a.r, { rotation: -90 });
-    gsap.set("#clk", { x: 880, y: 1120 });
-    tl.fromTo("#t1", { opacity: 0, y: -60 }, { opacity: 1, y: 0, duration: .6, ease: "back.out(2)" }, .3);
-    tl.fromTo("#t1b", { opacity: 0 }, { opacity: 1, duration: .6 }, .8);
-    tl.to(["#t1", "#t1b"], { opacity: 0, duration: .4 }, 2.4);
-    tl.to(a.up, { y: -6, duration: 1, repeat: 4, yoyo: true, ease: "sine.inOut" }, .3);
-    tl.fromTo(".z", { opacity: 0, y: 0 }, { opacity: 1, y: -80, duration: .8, stagger: .5 }, .5);
-    tl.to(".z", { opacity: 0, y: -170, duration: .8, stagger: .5 }, 1.4);
-    tl.fromTo("#clk", { rotation: -9 }, { rotation: 9, duration: .06, repeat: 13, yoyo: true }, 2.6);
-    tl.fromTo("#ring", { opacity: 0, scale: .5 }, { opacity: 1, scale: 1, duration: .3, ease: "back.out(3)" }, 2.6);
-    tl.to("#ring", { opacity: 0, duration: .2 }, 3.4);
-    tl.to(a.r, { rotation: 0, duration: .35, ease: "back.out(2)" }, 3.4);
-    tl.to(a.r, { y: 926, duration: .25, ease: "power2.out" }, 3.4);
-    tl.to(a.r, { y: 1016, duration: .3, ease: "bounce.out" }, 3.65);
-    tl.to(a.aL.a, { rotation: 150, duration: .2 }, 3.4); tl.to(a.aR.a, { rotation: -150, duration: .2 }, 3.4);
-    shock(a, 3.4); pop("#b1", 4.0);
-
-    // ---------- Scene 2: running (6-14) ----------
-    fade("#s2", 6, 8); city($("#s2 .sv"));
-    const b = stick($("#s2 .sv"), "#fff"); place(b, 380, 1166, 1.5);
-    run(b, 6.2, 8, .16, 12);
-    tl.fromTo("#s2 .l1", { x: 0 }, { x: -1080, duration: 4, ease: "none", repeat: 1 }, 6);
-    tl.fromTo("#s2 .l2", { x: 0 }, { x: -1080, duration: 2, ease: "none", repeat: 3 }, 6);
-    tl.fromTo("#s2 .dash", { x: 0 }, { x: -360, duration: .5, ease: "none", repeat: 15 }, 6);
-    shock(b, 6.1); pop("#b2", 6.8);
-
-    // ---------- Scene 3: banana slip (14-20) ----------
-    fade("#s3", 14, 6); city($("#s3 .sv"));
-    const ban = mk("path", { d: "M0 0Q30 -50 70 -40Q40 -10 0 0Z", fill: "#facc15", stroke: "#a16207", "stroke-width": 5 }, $("#s3 .sv"));
-    gsap.set(ban, { x: 640, y: 1392 });
-    const c = stick($("#s3 .sv"), "#fff"); place(c, -120, 1166, 1.5);
-    run(c, 14.1, 1.7, .16, 12);
-    tl.to(c.r, { x: 600, duration: 1.6, ease: "none" }, 14.1);
-    tl.to(c.r, { rotation: -450, duration: .9, ease: "power1.out" }, 15.7);
-    tl.to(c.r, { y: 800, duration: .45, ease: "power2.out" }, 15.7);
-    tl.to(c.r, { y: 1372, duration: .45, ease: "power2.in" }, 16.15);
-    tl.to(c.r, { x: 760, duration: .9, ease: "none" }, 15.7);
-    shock(c, 15.7);
-    tl.fromTo("#s3", { x: -14 }, { x: 14, duration: .05, repeat: 7, yoyo: true }, 17.05);
-    tl.set("#s3", { x: 0 }, 17.5);
-    const stg = mk("g", {}, $("#s3 .sv")); gsap.set(stg, { x: 505, y: 1285, opacity: 0, transformOrigin: "0 0" });
-    for (let i = 0; i < 3; i++) { const sp = mk("path", { d: "M0 -14L4 -4L14 -4L6 3L9 13L0 7L-9 13L-6 3L-14 -4L-4 -4Z", fill: "#fde047" }, stg); gsap.set(sp, { x: Math.cos(i * 2.09) * 70, y: Math.sin(i * 2.09) * 30 }); }
-    tl.fromTo(stg, { opacity: 0, rotation: 0 }, { opacity: 1, rotation: 360, duration: 1.6, ease: "none" }, 17.1);
-    pop("#b3", 17.1);
-
-    // ---------- Scene 4: the boss (20-27) ----------
-    fade("#s4", 20, 7);
-    gsap.set("#hm", { x: 560, y: 520 }); gsap.set("#hh", { x: 560, y: 520 });
-    tl.to("#hm", { rotation: 720, duration: 7, ease: "none" }, 20);
-    tl.to("#hh", { rotation: 60, duration: 7, ease: "none" }, 20);
-    const boss = stick($("#s4 .sv"), "#1e293b", { tie: 1, fill: "#f1f5f9" }); place(boss, 820, 1119, 1.8, 1);
-    tl.set(boss.aL.a, { rotation: 40 }, 20); tl.set(boss.aL.b, { rotation: -130 }, 20);
-    tl.set(boss.aR.a, { rotation: -40 }, 20); tl.set(boss.aR.b, { rotation: 130 }, 20);
-    tl.set(boss.br, { opacity: 1 }, 21);
-    const emp = stick($("#s4 .sv"), "#334155", { fill: "#f1f5f9" }); place(emp, -150, 1166, 1.5);
-    run(emp, 20.2, 2.2, .3, 0);
-    tl.to(emp.r, { x: 330, duration: 2.2, ease: "none" }, 20.2);
-    tl.to([emp.lL.a, emp.lL.b, emp.lR.a, emp.lR.b], { rotation: 0, duration: .3 }, 22.7);
-    tl.to(emp.up, { rotation: 14, duration: .5 }, 22.4);
-    pop("#b4", 22.8);
-    tl.fromTo(boss.hd, { x: -3 }, { x: 3, duration: .05, repeat: 9, yoyo: true }, 22.9);
-    pop("#b5", 24.6);
-
-    // ---------- Scene 5: end card (27-32) ----------
-    fade("#s5", 27, 5);
-    const w = stick($("#s5 .sv"), "#fff"); place(w, 540, 1310, 1.6);
-    tl.to(w.aR.a, { rotation: -150, duration: .3 }, 27.6);
-    tl.fromTo(w.aR.b, { rotation: -25 }, { rotation: 25, duration: .25, repeat: 12, yoyo: true }, 27.9);
-    tl.fromTo("#e1", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: .6, ease: "back.out(1.6)" }, 27.5);
-    tl.fromTo("#e2", { opacity: 0 }, { opacity: 1, duration: .6 }, 28.4);
-
-    window.__timelines = window.__timelines || {};
-    window.__timelines.stick = tl;
-  </script>
+<!-- STICKMAN -->
+<div id="hero" class="stick">
+<svg viewBox="0 0 180 390">
+  <circle cx="90" cy="55" r="40"/>
+  <path d="M90 95 L90 230"/>
+  <path d="M90 125 L35 205 L15 265"/>
+  <path d="M90 125 L145 205 L165 265"/>
+  <path d="M90 230 L45 310 L25 380"/>
+  <path d="M90 230 L135 310 L155 380"/>
+</svg>
 </div>
+
+<!-- SCENE 1 -->
+<section class="scene" id="s1">
+  <div class="light"></div>
+  <div class="floor"></div>
+  <h1 class="title">كان لديه حلم...</h1>
+  <div class="caption">
+    في عالم لا يسمع فيه أحد صوتك...
+    <br>كان هناك شخص يحلم بحياة أفضل.
+  </div>
+</section>
+
+<!-- SCENE 2 -->
+<section class="scene dark" id="s2">
+  <div class="light"></div>
+  <div class="floor"></div>
+  <h1 class="title">لكنه كان وحيداً</h1>
+  <div class="caption">
+    لم يكن لديه من يشجعه.
+    <br>لم يكن هناك من يقول له: أنت تستطيع.
+  </div>
+</section>
+
+<!-- SCENE 3 -->
+<section class="scene" id="s3">
+  <div class="floor"></div>
+  <h1 class="title">حاول... وفشل</h1>
+  <div class="caption">
+    سقط مرة...
+    <br>ثم مرتين...
+    <br>ثم فقد ثقته بنفسه.
+  </div>
+</section>
+
+<!-- SCENE 4 -->
+<section class="scene dark" id="s4">
+  <div class="floor"></div>
+  <h1 class="title">حتى أقرب الناس لم يفهموه</h1>
+  <div class="caption">
+    قالوا له: توقف، أنت تضيع وقتك.
+    <br>لكنه كان يخفي ألماً لا يراه أحد.
+  </div>
+</section>
+
+<!-- SCENE 5 -->
+<section class="scene" id="s5">
+  <div class="light"></div>
+  <div class="floor"></div>
+  <h1 class="title gold">لكنه قرر أن ينهض!</h1>
+  <div class="caption">
+    وفي ليلة مظلمة...
+    <br>قرر أن يحاول مرة أخيرة.
+  </div>
+</section>
+
+<!-- SCENE 6 -->
+<section class="scene final" id="s6">
+  <div class="light"></div>
+  <div class="floor"></div>
+  <h1 class="title gold">لم تكن النهاية...</h1>
+  <div class="caption">
+    لقد أصبح أقوى من الأمس.
+    <br><br>
+    <span class="gold">
+    لا تستسلم... حتى لو لم يؤمن بك أحد.
+    </span>
+    <br><br>
+    <span class="small">قد تكون قصتك الملهمة لم تبدأ بعد.</span>
+  </div>
+</section>
+
+</div>
+
+<script>
+const tl = gsap.timeline({paused:true});
+
+const hero = document.querySelector("#hero");
+
+const scenes = [
+  {id:"#s1",start:0},
+  {id:"#s2",start:30},
+  {id:"#s3",start:60},
+  {id:"#s4",start:90},
+  {id:"#s5",start:120},
+  {id:"#s6",start:150}
+];
+
+// المشاهد الستة
+scenes.forEach((scene,i)=>{
+  const el = document.querySelector(scene.id);
+  const title = el.querySelector(".title");
+  const caption = el.querySelector(".caption");
+
+  tl.set(el,{opacity:1},scene.start);
+
+  tl.fromTo(title,
+    {opacity:0,y:50},
+    {opacity:1,y:0,duration:2},
+    scene.start+2
+  );
+
+  tl.fromTo(caption,
+    {opacity:0,y:35},
+    {opacity:1,y:0,duration:2},
+    scene.start+7
+  );
+
+  tl.to(caption,{
+    opacity:0,
+    duration:1
+  },scene.start+26);
+
+  if(i!==5){
+    tl.to(el,{opacity:0,duration:1.5},scene.start+28.5);
+  }
+});
+
+// حركة الشخصية
+tl.fromTo(hero,
+  {x:-500,y:0,scale:1},
+  {x:0,y:0,scale:1,duration:8,ease:"power2.out"},
+  0
+);
+
+// الوحدة
+tl.to(hero,{x:-100,duration:10},30);
+tl.to(hero,{scale:.85,y:20,duration:5},35);
+
+// السقوط
+tl.to(hero,{
+  rotation:80,
+  x:-150,
+  duration:3,
+  ease:"power2.in"
+},65);
+
+tl.to(hero,{
+  rotation:90,
+  duration:10
+},68);
+
+// الانكسار
+tl.to(hero,{
+  rotation:110,
+  scale:.8,
+  duration:5
+},95);
+
+// النهوض
+tl.to(hero,{
+  rotation:0,
+  scale:1,
+  x:0,
+  y:-30,
+  duration:5,
+  ease:"power3.out"
+},125);
+
+// المشي نحو الضوء
+tl.to(hero,{
+  x:400,
+  y:-10,
+  duration:18,
+  ease:"power1.inOut"
+},155);
+
+// إضافة جسيمات متحركة
+const stage=document.querySelector("#stage");
+
+for(let i=0;i<45;i++){
+  const p=document.createElement("div");
+  p.className="particle";
+  p.style.left=Math.random()*100+"%";
+  p.style.top=Math.random()*100+"%";
+  stage.appendChild(p);
+
+  tl.fromTo(p,
+    {opacity:.1,y:0},
+    {opacity:.7,y:-100,duration:8,
+     repeat:20,yoyo:true,ease:"sine.inOut"},
+    0
+  );
+}
+
+// تسجيل الخط الزمني لـ HyperFrames
+window.__timelines=window.__timelines||{};
+window.__timelines["stickman-story"]=tl;
+
+</script>
+
 </body>
 </html>
