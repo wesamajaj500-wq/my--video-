@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<title>What if the moon disappeared</title>
+<style>
+  html, body { margin: 0; background: #02040c; }
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; direction: rtl; color: #fff;
+    font-family: "Noto Sans Arabic", "DejaVu Sans", Arial, sans-serif; background: linear-gradient(180deg, #02040c 0%, #070d24 60%, #0b1633 100%); }
+  #glow { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background: radial-gradient(ellipse at 28% 35%, rgba(90,130,220,.38), transparent 60%); }
+  #stars { position: absolute; left: 0; top: 0; width: 2100px; height: 1080px; opacity: .7; }
+  .star { position: absolute; border-radius: 50%; background: #fff; }
+  #vig { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.65) 100%); }
+  #land { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; opacity: 0; }
+  #hero { position: absolute; right: 30px; bottom: -60px; width: 900px; height: 900px; opacity: 0; }
+  #fl { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background: #fff; opacity: 0; }
+  .scene { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+  .sv { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+  .sv * { stroke-linecap: round; stroke-linejoin: round; }
+  .ttl { position: absolute; left: 90px; top: 48px; font-size: 60px; font-weight: 800; color: #9fd0ff; border-bottom: 4px solid rgba(159,208,255,.5); padding-bottom: 8px; opacity: 0; }
+  .cap { position: absolute; left: 90px; width: 1150px; top: 850px; text-align: center; font-size: 44px; font-weight: 700; line-height: 1.5; padding: 18px 34px; border-radius: 26px; background: rgba(2,5,14,.78); border: 2px solid rgba(159,208,255,.35); opacity: 0; box-sizing: border-box; }
+  .w { display: inline-block; opacity: 0; }
+  .moon { position: absolute; left: 330px; top: 150px; width: 420px; height: 420px; border-radius: 50%; opacity: 0;
+    box-shadow: 0 0 120px 40px rgba(255,248,210,.35);
+    background: radial-gradient(circle at 62% 28%, rgba(120,115,100,.35) 0 7%, transparent 8%), radial-gradient(circle at 35% 55%, rgba(120,115,100,.3) 0 10%, transparent 11%),
+      radial-gradient(circle at 68% 66%, rgba(120,115,100,.3) 0 6%, transparent 7%), radial-gradient(circle at 40% 28%, rgba(120,115,100,.25) 0 5%, transparent 6%),
+      radial-gradient(circle at 35% 35%, #fffbe8 0%, #e8e2c8 50%, #b7b199 100%); }
+  #rg { position: absolute; left: 330px; top: 150px; width: 420px; height: 420px; border-radius: 50%; border: 6px solid rgba(255,248,210,.8); opacity: 0; }
+</style>
+</head>
+<body>
+<div id="stage" data-composition-id="moon" data-start="0" data-duration="__TOTAL__" data-width="1920" data-height="1080">
+  <div id="glow"></div>
+  <div id="stars"></div>
+  <div id="vig"></div>
+  <svg id="land" viewBox="0 0 1920 1080">
+    <path d="M0 1080L0 880Q300 800 640 870T1260 850T1920 890L1920 1080Z" fill="#010208"/>
+    <g fill="#010208"><polygon points="140,880 175,780 210,880"/><polygon points="190,885 230,760 270,885"/><polygon points="1500,880 1535,790 1570,880"/><polygon points="1560,885 1600,770 1640,885"/></g>
+  </svg>
+  <img id="hero" src="hero.png" />
+
+  <div id="s1" class="scene clip" data-start="__T1__" data-duration="__D1__" data-track-index="0"><div id="rg"></div><div class="moon" id="m1"></div><svg class="sv" viewBox="0 0 1920 1080"></svg><div class="ttl"></div></div>
+  <div id="s2" class="scene clip" data-start="__T2__" data-duration="__D2__" data-track-index="0"><svg class="sv" viewBox="0 0 1920 1080"></svg><div class="ttl"></div></div>
+  <div id="s3" class="scene clip" data-start="__T3__" data-duration="__D3__" data-track-index="0"><svg class="sv" viewBox="0 0 1920 1080"></svg><div class="ttl"></div></div>
+  <div id="s4" class="scene clip" data-start="__T4__" data-duration="__D4__" data-track-index="0"><svg class="sv" viewBox="0 0 1920 1080"></svg><div class="ttl"></div></div>
+  <div id="s5" class="scene clip" data-start="__T5__" data-duration="__D5__" data-track-index="0"><svg class="sv" viewBox="0 0 1920 1080"></svg><div class="ttl"></div></div>
+  <div id="s6" class="scene clip" data-start="__T6__" data-duration="__D6__" data-track-index="0"><div class="moon" id="m6"></div><svg class="sv" viewBox="0 0 1920 1080"></svg><div class="ttl"></div></div>
+  <div id="fl"></div>
+
+  <audio data-start="0" data-duration="__TOTAL__" data-track-index="5" src="voice.mp3"></audio>
+  <!-- Optional background music / effects (upload the file first, then remove the comment marks):
+  <audio data-start="0" data-duration="__TOTAL__" data-track-index="2" data-volume="0.15" src="ambient.mp3"></audio>
+  -->
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+  <script>
+    const TM = __TM__, SC = TM.scenes;
+    const tl = gsap.timeline({ paused: true });
+    const $ = s => document.querySelector(s);
+    const NS = "http://www.w3.org/2000/svg", BLUE = "#9fd0ff", GOLD = "#fde68a";
+    function mk(t, a, p) { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
+    function tx(p, x, y, s, z, f, an, w) { const e = mk("text", { x, y, "font-size": z || 36, fill: f || "#e2e8f0", "text-anchor": an || "middle", "font-weight": w || 800 }, p); e.textContent = s; return e; }
+    function rect(p, x, y, w, h, f, s, r, sw) { return mk("rect", { x, y, width: w, height: h, rx: r || 0, fill: f || "none", stroke: s || "none", "stroke-width": sw || 3 }, p); }
+    const pop = (el, t, st) => tl.fromTo(el, { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .6, ease: "back.out(1.6)", stagger: st || 0 }, t);
+    let seed = 5; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+    // scene frame: fade, title, Arabic captions synced to each narrated sentence
+    function sc(id, k, title) {
+      const Q = SC[k], T = Q.T, D = Q.D, el = $(id);
+      tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: .5 }, T);
+      tl.fromTo(el, { opacity: 1 }, { opacity: 0, duration: .5 }, T + D - .5);
+      const t = el.querySelector(".ttl"); t.textContent = title;
+      tl.fromTo(t, { opacity: 0, x: -60 }, { opacity: 1, x: 0, duration: .6, ease: "power3.out" }, T + .4);
+      Q.sents.forEach(o => {
+        const ws = o.ar.split(" "), d = document.createElement("div"); d.className = "cap"; el.appendChild(d);
+        const sp = ws.map((w, i) => { const s = document.createElement("span"); s.className = "w"; s.textContent = w; d.appendChild(s); if (i < ws.length - 1) d.appendChild(document.createTextNode(" ")); return s; });
+        tl.fromTo(d, { opacity: 0 }, { opacity: 1, duration: .2 }, o.s - .1);
+        tl.fromTo(sp, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .2, stagger: (o.e - o.s) * .8 / ws.length }, o.s);
+        tl.to(d, { opacity: 0, duration: .25 }, o.e + .2);
+      });
+    }
+
+    // ---- persistent layers ----
+    const s1 = SC[0].sents[1], V = Math.max(s1.s + 1.2, s1.e - .7), E2 = SC[1].T + SC[1].D;   // V = moment the moon vanishes
+    for (let i = 0; i < 150; i++) {
+      const d = document.createElement("div"), z = 1 + rnd() * 2.6; d.className = "star";
+      d.style.cssText = "left:" + rnd() * 2100 + "px;top:" + rnd() * 900 + "px;width:" + z + "px;height:" + z + "px;opacity:.4";
+      $("#stars").appendChild(d);
+    }
+    tl.fromTo(".star", { opacity: .25 }, { opacity: .95, duration: 2.5, repeat: Math.ceil(TM.total / 2.5), yoyo: true, ease: "sine.inOut", stagger: .03 }, 0);
+    tl.to("#stars", { x: -160, duration: TM.total, ease: "none" }, 0);
+    tl.to("#stars", { opacity: 1, duration: 2, ease: "power2.out" }, V);
+    tl.to("#glow", { opacity: 0, duration: 2.2, ease: "power2.out" }, V + .1);
+    tl.fromTo("#land", { opacity: 0 }, { opacity: 1, duration: 1.2 }, 0);
+    tl.to("#land", { opacity: 0, duration: 1.2 }, E2 - 1.2);
+    tl.fromTo("#land", { opacity: 0 }, { opacity: 1, duration: 1.2 }, SC[5].T - 1);
+    gsap.set("#hero", { transformOrigin: "50% 100%" });
+    tl.fromTo("#hero", { opacity: 0, x: 220 }, { opacity: 1, x: 0, duration: 1.6, ease: "power3.out" }, .6);
+    tl.to("#hero", { rotation: -2.5, duration: 3, ease: "sine.inOut" }, 2.5);
+    tl.fromTo("#hero", { scale: 1 }, { scale: 1.015, duration: 2.4, repeat: Math.ceil(TM.total / 2.4), yoyo: true, ease: "sine.inOut" }, 1);
+    tl.fromTo("#hero", { y: 0 }, { y: -10, duration: .05, repeat: 9, yoyo: true }, V);
+    tl.to("#hero", { x: 40, rotation: 2, duration: .5, ease: "power2.out" }, V + .4);
+    tl.to("#hero", { x: 0, rotation: 0, duration: 1.2, ease: "power2.inOut" }, V + 3.8);
+    tl.to("#hero", { opacity: 0, x: 120, duration: 1.2 }, E2 - 1.2);
+    tl.fromTo("#hero", { opacity: 0, x: 160 }, { opacity: 1, x: 0, duration: 1.4, ease: "power3.out" }, SC[5].T + .4);
+
+    // ================= S1: the moon vanishes =================
+    sc("#s1", 0, "ليلة عادية");
+    tl.fromTo("#m1", { opacity: 0, scale: .9 }, { opacity: 1, scale: 1, duration: 1.8, ease: "power2.out" }, .3);
+    tl.to("#m1", { scale: 1.03, duration: 3, repeat: 1, yoyo: true, ease: "sine.inOut" }, 2.2);
+    tl.fromTo("#rg", { opacity: .9, scale: 1 }, { opacity: 0, scale: 2.6, duration: 1.2, ease: "power2.out" }, V);
+    tl.to("#m1", { boxShadow: "0 0 260px 120px rgba(255,248,210,.9)", duration: .15 }, V - .1);
+    tl.to("#m1", { opacity: 0, scale: 1.1, duration: .5 }, V + .1);
+    tl.fromTo("#fl", { opacity: 0 }, { opacity: .4, duration: .08, repeat: 1, yoyo: true }, V - .1);
+    tl.fromTo("#s1", { x: -10 }, { x: 10, duration: .05, repeat: 9, yoyo: true }, V);
+    tl.set("#s1", { x: 0 }, V + .6);
+
+    // ================= S2: darker night =================
+    { const Q = SC[1], T = Q.T, D = Q.D, R = t => T + t * D / 22, sv = $("#s2 .sv");
+      sc("#s2", 1, "ليل أشدّ ظلمة");
+      const g = mk("g", {}, sv); tx(g, 540, 170, "ضوء الليل", 52, BLUE); rect(g, 140, 210, 800, 44, "rgba(159,208,255,.08)", BLUE, 22, 3);
+      const f = rect(g, 144, 214, 792, 36, "#9fd0ff", null, 18); tl.fromTo(g, { opacity: 0 }, { opacity: 1, duration: .6 }, R(1));
+      tl.to(f, { attr: { width: 40 }, duration: 3.5, ease: "power2.inOut" }, Q.sents[0].s);
+      const lb = tx(sv, 540, 320, "مع القمر", 40, GOLD), la = tx(sv, 540, 320, "بدون القمر", 40, "#94a3b8"); gsap.set(la, { opacity: 0 });
+      tl.to(lb, { opacity: 0, duration: .3 }, Q.sents[0].s + 1.2); tl.fromTo(la, { opacity: 0 }, { opacity: 1, duration: .5 }, Q.sents[0].s + 3.5);
+      [[260, 470, 46], [620, 400, 36], [860, 560, 40], [430, 640, 32], [760, 690, 28]].forEach((a, i) => {
+        const s = mk("g", {}, sv); mk("circle", { cx: a[0], cy: a[1], r: 7, fill: "#fff" }, s);
+        mk("line", { x1: a[0] - a[2], x2: a[0] + a[2], y1: a[1], y2: a[1], stroke: "#fff", "stroke-width": 3, opacity: .8 }, s); mk("line", { x1: a[0], x2: a[0], y1: a[1] - a[2], y2: a[1] + a[2], stroke: "#fff", "stroke-width": 3, opacity: .8 }, s);
+        gsap.set(s, { svgOrigin: a[0] + " " + a[1], opacity: 0 }); tl.fromTo(s, { opacity: 0, scale: .2 }, { opacity: 1, scale: 1, duration: .7, ease: "back.out(2)" }, Q.sents[1].s + i * .6);
+      });
+    }
+    // ================= S3: tides =================
+    { const Q = SC[2], T = Q.T, D = Q.D, R = t => T + t * D / 28, W = Q.sents[2].s, sv = $("#s3 .sv");
+      sc("#s3", 2, "المد والجزر");
+      rect(sv, 100, 150, 1500, 640, "rgba(5,10,28,.7)", "#2b3a6b", 24, 2);
+      const wat = mk("path", { fill: "rgba(56,130,220,.75)" }, sv), surf = mk("path", { fill: "none", stroke: BLUE, "stroke-width": 5 }, sv);
+      mk("polygon", { points: "980,790 1600,790 1600,470 1420,470", fill: "#3a3326" }, sv);
+      const S = { p: 0, a: 110 };
+      function draw() {
+        const L = 560 - S.a * Math.sin(S.p); let d = "";
+        for (let x = 120; x <= 1580; x += 20) d += (x === 120 ? "M" : "L") + x + " " + (L + Math.sin(x * .03 + S.p * 3) * 8).toFixed(1);
+        surf.setAttribute("d", d); wat.setAttribute("d", d + "L1580 790L120 790Z");
+      }
+      draw();
+      tl.to(S, { p: 6 * Math.PI, duration: D - 2, ease: "none", onUpdate: draw }, T + 1);
+      tl.to(S, { a: 38, duration: 2, ease: "power2.inOut", onUpdate: draw }, W);
+      const mn = mk("g", {}, sv); mk("circle", { cx: 300, cy: 250, r: 55, fill: "#e8e2c8" }, mn); tx(mn, 300, 350, "القمر ≈ ٢/٣", 38, "#e8e2c8");
+      mk("line", { x1: 300, y1: 370, x2: 300, y2: 500, stroke: "#e8e2c8", "stroke-width": 4, "stroke-dasharray": "12 10" }, mn);
+      const sn = mk("g", {}, sv); mk("circle", { cx: 1250, cy: 250, r: 55, fill: "#fbbf24" }, sn); tx(sn, 1250, 350, "الشمس ≈ ١/٣", 38, "#fbbf24");
+      mk("line", { x1: 1250, y1: 370, x2: 1250, y2: 500, stroke: "#fbbf24", "stroke-width": 4, "stroke-dasharray": "12 10" }, sn);
+      pop([mn, sn], Q.sents[1].s, .4);
+      const x = mk("g", { opacity: 0 }, sv); mk("line", { x1: 255, y1: 205, x2: 345, y2: 295, stroke: "#fb7185", "stroke-width": 12 }, x); mk("line", { x1: 345, y1: 205, x2: 255, y2: 295, stroke: "#fb7185", "stroke-width": 12 }, x);
+      tl.to(mn, { opacity: .25, duration: .5 }, W); tl.fromTo(x, { opacity: 0 }, { opacity: 1, duration: .4 }, W);
+      const t1 = tx(sv, 500, 740, "المد: كبير", 46, BLUE), t2 = tx(sv, 500, 740, "المد: ضعيف لكنه موجود", 46, "#fb7185"); gsap.set(t2, { opacity: 0 });
+      tl.to(t1, { opacity: 0, duration: .3 }, W); tl.fromTo(t2, { opacity: 0 }, { opacity: 1, duration: .5 }, W + .5);
+    }
+    // ================= S4: living things =================
+    { const Q = SC[3], T = Q.T, D = Q.D, R = t => T + t * D / 24, sv = $("#s4 .sv");
+      sc("#s4", 3, "الكائنات الحيّة");
+      [["الشعاب المرجانية", "يتزامن تكاثر كثير منها", "مع دورة القمر"], ["الحشرات الليلية", "بعضها يستخدم القمر", "للاهتداء في الليل"], ["حيوانات الليل", "يتغيّر نشاط بعضها", "مع ضوء القمر"]].forEach((a, i) => {
+        const cx = 370 + i * 590, g = mk("g", {}, sv); rect(g, cx - 260, 170, 520, 560, "rgba(8,14,36,.85)", "#2b3a6b", 28, 3);
+        tx(g, cx, 250, a[0], 52, "#fff"); tx(g, cx, 620, a[1], 36, "#94a3b8"); tx(g, cx, 668, a[2], 36, "#94a3b8");
+        if (i === 0) { for (let k = -2; k <= 2; k++) { mk("line", { x1: cx + k * 12, y1: 540, x2: cx + k * 48, y2: 400 + Math.abs(k) * 22, stroke: "#fb7185", "stroke-width": 10 }, g); mk("circle", { cx: cx + k * 48, cy: 400 + Math.abs(k) * 22, r: 12, fill: "#fda4af" }, g); }
+          for (let k = 0; k < 7; k++) { const d = mk("circle", { cx: cx - 90 + k * 30, cy: 380, r: 5, fill: "#fde68a" }, g); tl.fromTo(d, { y: 60, opacity: 0 }, { y: -60, opacity: 1, duration: 1.6, repeat: Math.ceil(D / 1.6), ease: "none", stagger: .2 }, Q.sents[1].s + k * .15); } }
+        if (i === 1) { mk("ellipse", { cx, cy: 470, rx: 70, ry: 52, fill: "#1f2937", stroke: GOLD, "stroke-width": 5 }, g); mk("circle", { cx, cy: 405, r: 26, fill: "#1f2937", stroke: GOLD, "stroke-width": 5 }, g);
+          [-1, 1].forEach(s => [0, 1, 2].forEach(k => mk("line", { x1: cx + s * 55, y1: 450 + k * 24, x2: cx + s * 105, y2: 440 + k * 36, stroke: GOLD, "stroke-width": 5 }, g)));
+          mk("circle", { cx, cy: 310, r: 22, fill: "#e8e2c8" }, g); mk("line", { x1: cx, y1: 335, x2: cx, y2: 380, stroke: "#e8e2c8", "stroke-width": 3, "stroke-dasharray": "8 8" }, g); }
+        if (i === 2) { const ey = [-55, 55].map(o => { const e = mk("g", {}, g); mk("circle", { cx: cx + o, cy: 440, r: 52, fill: "rgba(253,224,71,.15)" }, e); mk("ellipse", { cx: cx + o, cy: 440, rx: 34, ry: 28, fill: "#fde047" }, e); mk("ellipse", { cx: cx + o, cy: 440, rx: 8, ry: 24, fill: "#0b0b12" }, e); gsap.set(e, { svgOrigin: (cx + o) + " 440" }); return e; });
+          tl.to(ey, { scaleY: .1, duration: .12, repeat: 3, yoyo: true, repeatDelay: 2.2 }, R(7)); }
+        gsap.set(g, { svgOrigin: cx + " 440", opacity: 0 }); pop(g, Q.sents[0].s + i * ((D - 4) / 3));
+      });
+    }
+    // ================= S5: Earth keeps spinning =================
+    { const Q = SC[4], T = Q.T, D = Q.D, R = t => T + t * D / 20, sv = $("#s5 .sv");
+      sc("#s5", 4, "هل تتوقف الأرض؟");
+      const df = mk("defs", {}, sv), cp = mk("clipPath", { id: "ec" }, df); mk("circle", { cx: 560, cy: 440, r: 240 }, cp);
+      const rg = mk("radialGradient", { id: "eg", cx: ".35", cy: ".35", r: ".8" }, df); mk("stop", { offset: "0", "stop-color": "#4fa3ff" }, rg); mk("stop", { offset: "1", "stop-color": "#0a2a6b" }, rg);
+      const sh = mk("radialGradient", { id: "es", cx: ".35", cy: ".4", r: ".75" }, df); mk("stop", { offset: ".55", "stop-color": "#000010", "stop-opacity": 0 }, sh); mk("stop", { offset: "1", "stop-color": "#000010", "stop-opacity": .85 }, sh);
+      const E = mk("g", {}, sv), wrap = mk("g", { "clip-path": "url(#ec)" }, E);
+      mk("circle", { cx: 560, cy: 440, r: 240, fill: "url(#eg)" }, wrap); const cn = mk("g", {}, wrap);
+      for (let k = 0; k < 2; k++) [[350, 340, 1], [520, 480, 1.2], [700, 360, .9], [800, 520, 1.1]].forEach(b => { const p = mk("path", { d: "M0 0C60-40 140-30 170 10C190 50 150 90 100 100C40 110-10 60 0 0Z", fill: "#2f9e6b" }, cn); gsap.set(p, { x: b[0] + k * 900, y: b[1], scale: b[2], transformOrigin: "0 0" }); });
+      mk("circle", { cx: 560, cy: 440, r: 240, fill: "url(#es)" }, wrap);
+      mk("circle", { cx: 560, cy: 440, r: 244, fill: "none", stroke: "rgba(120,190,255,.5)", "stroke-width": 8 }, E);
+      tl.fromTo(cn, { x: 0 }, { x: -900, duration: 14, ease: "none", repeat: Math.ceil(D / 14) }, T + 1);
+      const ax = mk("g", {}, sv); mk("line", { x1: 560, y1: 150, x2: 560, y2: 730, stroke: GOLD, "stroke-width": 4, "stroke-dasharray": "14 10" }, ax); gsap.set(ax, { rotation: 23, svgOrigin: "560 440" });
+      tx(sv, 560, 120, "ميل المحور نحو ٢٣°", 38, GOLD); pop(E, R(.6)); gsap.set(E, { svgOrigin: "560 440" }); tl.fromTo(ax, { opacity: 0 }, { opacity: 1, duration: .6 }, Q.sents[2].s);
+      const bt = [Q.sents[1].s, Q.sents[1].s + (Q.sents[1].e - Q.sents[1].s) * .6, Q.sents[2].s + 1];
+      ["الأرض تواصل الدوران", "الأيام لا تتغيّر ملحوظًا في ٢٤ ساعة", "التأثير الأكبر يظهر بعد ملايين السنين"].forEach((s, i) => {
+        const g = mk("g", {}, sv); mk("circle", { cx: 1840, cy: 330 + i * 130, r: 22, fill: "#34d399" }, g); mk("path", { d: "M1830 " + (330 + i * 130) + "L1838 " + (339 + i * 130) + "L1851 " + (320 + i * 130), fill: "none", stroke: "#07130d", "stroke-width": 6 }, g); tx(g, 1795, 346 + i * 130, s, 42, "#e2e8f0", "end");
+        gsap.set(g, { opacity: 0 }); tl.fromTo(g, { opacity: 0, x: 60 }, { opacity: 1, x: 0, duration: .6 }, bt[i]);
+      });
+    }
+    // ================= S6: the moon returns =================
+    { const T = SC[5].T;
+      sc("#s6", 5, "الخاتمة");
+      tl.fromTo("#m6", { opacity: 0, scale: .8 }, { opacity: 1, scale: 1, duration: 2, ease: "power2.out" }, T + .5);
+      tl.to("#m6", { scale: 1.03, duration: 2.5, repeat: 2, yoyo: true, ease: "sine.inOut" }, T + 2.5);
+      const sv = $("#s6 .sv"), t = tx(sv, 540, 700, "والقمر عاد…", 110, "#fff"); tl.fromTo(t, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .8 }, T + 1.5);
+    }
+
+    window.__timelines = window.__timelines || {};
+    window.__timelines.moon = tl;
+  </script>
+</div>
+</body>
+</html>

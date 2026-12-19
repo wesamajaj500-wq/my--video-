@@ -1,0 +1,36 @@
+{
+  "voices": ["am_michael", "af_heart"],
+  "speed": 0.92,
+  "scenes": [
+    { "sents": [
+      { "en": "Imagine you step out of your house in the middle of the night, and lift your head to look at the sky...", "ar": "تخيّل أنك خرجت من منزلك في منتصف الليل، ورفعت رأسك لتنظر إلى السماء…" },
+      { "en": "But something is strange. The moon has vanished.", "ar": "لكن هناك شيء غريب! القمر اختفى!" },
+      { "en": "So what would happen to Earth if the moon disappeared for twenty four hours?", "ar": "فماذا سيحدث للأرض لو اختفى القمر لمدة ٢٤ ساعة؟" }
+    ]},
+    { "sents": [
+      { "en": "The first thing you would notice is that the moonlight is gone.", "ar": "أول ما ستلاحظه هو اختفاء ضوء القمر." },
+      { "en": "The night would become much darker, and the stars would shine brighter than ever.", "ar": "سيصبح الليل أشدّ ظلمة، وستبدو النجوم أكثر سطوعًا من أي وقت مضى." },
+      { "en": "And anyone walking outside at night would find the way far harder.", "ar": "ومن يسير ليلًا سيجد الطريق أصعب بكثير." }
+    ]},
+    { "sents": [
+      { "en": "The moon is the main cause of the ocean tides.", "ar": "القمر هو السبب الرئيسي للمد والجزر في المحيطات." },
+      { "en": "It contributes about two thirds of the tidal force, and the sun adds the remaining third.", "ar": "ويُسهم بنحو ثلثي قوته، والشمس تسهم بالثلث الباقي." },
+      { "en": "So the tides would not vanish, but they would become much weaker during that day.", "ar": "لذلك لن يختفي المد والجزر، لكنه سيضعف كثيرًا خلال هذا اليوم." }
+    ]},
+    { "sents": [
+      { "en": "Many living things depend on moonlight and its monthly cycle.", "ar": "كثير من الكائنات تعتمد على ضوء القمر ودورته." },
+      { "en": "Some corals spawn in sync with the lunar cycle, and some insects use the moon to find their way at night.", "ar": "فبعض الشعاب المرجانية يتزامن تكاثرها مع دورة القمر، وبعض الحشرات تستخدمه للاهتداء ليلًا." },
+      { "en": "But a single day would not cause a catastrophe. It might only confuse some of them for a short time.", "ar": "لكن يومًا واحدًا لن يُحدث كارثة، وقد يسبب ارتباكًا مؤقتًا لبعضها." }
+    ]},
+    { "sents": [
+      { "en": "But would life on Earth come to an end? Of course not.", "ar": "لكن هل ستنتهي الحياة على الأرض؟ بالتأكيد لا." },
+      { "en": "The Earth would not stop spinning, and our days would not change noticeably within twenty four hours.", "ar": "فالأرض لن تتوقف عن الدوران، ولن تتغير أيامنا بشكل ملحوظ خلال ٢٤ ساعة." },
+      { "en": "If the moon were gone forever, scientists believe the effects would show over millions of years, including changes in the tilt of the Earth's axis.", "ar": "أما لو غاب القمر للأبد، فيُعتقد أن تأثيره سيظهر على مدى ملايين السنين، ومنه ميل محور الأرض." }
+    ]},
+    { "sents": [
+      { "en": "This is only a hypothetical question. The moon will not suddenly disappear.", "ar": "هذا مجرد سؤال افتراضي، فالقمر لن يختفي فجأة." },
+      { "en": "The moon is not just a light in the sky. It is Earth's partner on its journey.", "ar": "القمر ليس مجرد ضوء في السماء، بل شريك للأرض في رحلتها." },
+      { "en": "Follow us for another question.", "ar": "تابعنا لسؤال جديد." }
+    ]}
+  ]
+}
