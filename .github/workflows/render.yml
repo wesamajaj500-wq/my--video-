@@ -25,8 +25,9 @@ jobs:
 
       - name: Install the voice engine (Kokoro)
         run: |
-          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install "torch==2.5.1" --index-url https://download.pytorch.org/whl/cpu
           pip install kokoro soundfile numpy
+          python -c "import torch; print('torch', torch.__version__, 'jit.script:', hasattr(torch.jit, 'script'))"
 
       - name: Generate voice and build the timed page
         working-directory: video
