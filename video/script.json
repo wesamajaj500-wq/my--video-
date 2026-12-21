@@ -1,35 +1,54 @@
 {
-  "voices": ["am_michael", "af_heart"],
-  "speed": 1.0,
+  "title": "How GPS Actually Works (Without Satellites Lying to You)",
+  "voice": "am_adam",
+  "speed": 1.14,
+  "theme": {
+    "bg": "#0b0f17",
+    "panel": "#131b2b",
+    "accent": "#38bdf8",
+    "accent2": "#f59e0b",
+    "text": "#f8fafc"
+  },
   "scenes": [
-    { "sents": [
-      { "en": "Most people dream of starting a business, but only a few ever take the first step.", "ar": "أغلب الناس يحلمون ببدء مشروع، لكن قلة فقط تأخذ الخطوة الأولى." },
-      { "en": "In this video, you will learn four simple steps to start yours the smart way.", "ar": "في هذا الفيديو ستتعلم أربع خطوات بسيطة لتبدأ مشروعك بذكاء." }
-    ]},
-    { "sents": [
-      { "en": "Step one: solve a real problem.", "ar": "الخطوة الأولى: حلّ مشكلة حقيقية." },
-      { "en": "Great businesses do not start with a product. They start with a need that people already have.", "ar": "المشاريع الناجحة لا تبدأ بمنتج، بل بحاجة موجودة فعلًا عند الناس." },
-      { "en": "Ask yourself: who is struggling, and would they pay to fix it?", "ar": "اسأل نفسك: من الذي يعاني؟ وهل سيدفع ليحل مشكلته؟" }
-    ]},
-    { "sents": [
-      { "en": "Step two: test before you build.", "ar": "الخطوة الثانية: جرّب قبل أن تبني." },
-      { "en": "Talk to potential customers, and offer a simple version of your idea first.", "ar": "تحدّث مع عملاء محتملين، وقدّم نسخة بسيطة من فكرتك أولًا." },
-      { "en": "If nobody is interested, you have saved yourself months of work and a lot of money.", "ar": "إن لم يهتم أحد، فقد وفّرت على نفسك شهورًا من العمل ومالًا كثيرًا." }
-    ]},
-    { "sents": [
-      { "en": "Step three: start small, and know your numbers.", "ar": "الخطوة الثالثة: ابدأ صغيرًا، واعرف أرقامك." },
-      { "en": "Track what you earn, what you spend, and what is left. That is your profit.", "ar": "تتبّع ما تربحه وما تنفقه وما يتبقى، فهذا هو ربحك." },
-      { "en": "Many businesses fail not because they lack sales, but because they run out of cash.", "ar": "كثير من المشاريع تفشل لا لقلة المبيعات، بل لنفاد السيولة." }
-    ]},
-    { "sents": [
-      { "en": "Step four: take care of your customers.", "ar": "الخطوة الرابعة: اعتنِ بعملائك." },
-      { "en": "Keeping a happy customer is usually cheaper than finding a new one.", "ar": "الاحتفاظ بعميل راضٍ أرخص عادةً من البحث عن عميل جديد." },
-      { "en": "Listen to feedback, improve a little every week, and your business will grow.", "ar": "استمع إلى الملاحظات، وحسّن شيئًا كل أسبوع، وسينمو مشروعك." }
-    ]},
-    { "sents": [
-      { "en": "Starting a business is not luck. It is a series of small, smart decisions.", "ar": "بدء المشروع ليس حظًّا، بل سلسلة قرارات صغيرة وذكية." },
-      { "en": "This video is educational, not financial advice.", "ar": "هذا الفيديو تعليمي وليس نصيحة مالية." },
-      { "en": "Follow us for more business ideas.", "ar": "تابعنا لمزيد من أفكار البزنس." }
-    ]}
+    {
+      "id": "hook",
+      "layout": "stat-hero",
+      "sfx": "whoosh",
+      "metric": "299,792 km/s",
+      "label": "LIGHT SPEED CLOCK",
+      "narration": "Your phone knows where you are within meters, even though the satellites are twenty thousand kilometers above your head. Here is the trick."
+    },
+    {
+      "id": "trilateration",
+      "layout": "radar-rings",
+      "sfx": "pop",
+      "metric": "3+ SIGNALS",
+      "label": "TRILATERATION",
+      "narration": "GPS does not spy on you to find your spot. It measures exact arrival times from multiple satellites and intersects spheres in 3D space."
+    },
+    {
+      "id": "time-gap",
+      "layout": "delta-bar",
+      "sfx": "tick",
+      "metric": "0.000001s",
+      "label": "TIMING ERROR = 300m",
+      "narration": "A single microsecond clock error shifts your position by three hundred meters. That is why atomic clocks are non-negotiable."
+    },
+    {
+      "id": "einstein",
+      "layout": "split-compare",
+      "sfx": "whoosh",
+      "metric": "+38 μs/day",
+      "label": "RELATIVITY DRIFT",
+      "narration": "Gravity is weaker in orbit so clocks run faster, while orbital speed slows them down. Engineers literally bake Einstein into your map."
+    },
+    {
+      "id": "outro",
+      "layout": "takeaway",
+      "sfx": "pop",
+      "metric": "SYNCED",
+      "label": "MATH WINS",
+      "narration": "No magic, no guessing. Just atomic time, radio waves, and relativistic math turning sky signals into a blue dot."
+    }
   ]
 }
