@@ -1,58 +1,43 @@
-name: Render video
-
-on:
-  workflow_dispatch:
-
-jobs:
-  render:
-    runs-on: ubuntu-latest
-    timeout-minutes: 120
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-
-      - name: Install system tools
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-noto-core espeak-ng
-
-      - name: Install the voice engine (Kokoro)
-        run: |
-          pip install --upgrade pip
-          pip install "torch==2.6.0" --index-url https://download.pytorch.org/whl/cpu
-          pip install "transformers<4.50" kokoro soundfile numpy
-          pip install --no-deps --force-reinstall "torch==2.6.0" --index-url https://download.pytorch.org/whl/cpu
-          python -c "import torch, transformers; print('torch', torch.__version__, 'transformers', transformers.__version__); from kokoro import KPipeline; print('kokoro OK')"
-
-      - name: Generate voice and build the timed page
-        working-directory: video
-        run: python build.py
-
-      - name: Render with Hyperframes
+- name: Render video with Playwright + ffmpeg
         working-directory: video
         run: |
-          ls -la
-          cat manifest.json | head -n 5
-          npx -y hyperframes render index.html --output out.mp4 || npx -y hyperframes render
+          pip install playwright
+          playwright install chromium
+          python - <<'EOF'
+          import json, subprocess
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
 
-      - name: Mux Kokoro narration
-        working-directory: video
-        run: |
-          MP4=$(find . -maxdepth 3 -name "*.mp4" ! -name "muxed_output.mp4" | head -n 1)
-          if [ -n "$MP4" ] && [ -f narration_full.wav ]; then
-            ffmpeg -y -i "$MP4" -i narration_full.wav -c:v copy -c:a aac -shortest muxed_output.mp4
-          fi
+          base = Path(".")
+          manifest = json.loads((base / "manifest.json").read_text(encoding="utf-8"))
+          total_ms = int(manifest.get("total_ms", 30000))
+          fps = 24
+          total_frames = max(1, int((total_ms / 1000.0) * fps))
 
-      - name: Upload the MP4
-        uses: actions/upload-artifact@v4
-        with:
-          name: video
-          path: video/**/*.mp4
-          if-no-files-found: error
+          frames_dir = base / "frames"
+          frames_dir.mkdir(exist_ok=True)
+
+          url = (base / "index.html").resolve().as_uri()
+          with sync_playwright() as p:
+              browser = p.chromium.launch()
+              page = browser.new_page(viewport={"width": 1920, "height": 1080})
+              for i in range(total_frames):
+                  t_ms = int((i / fps) * 1000)
+                  page.goto(f"{url}?t={t_ms}", wait_until="domcontentloaded")
+                  page.wait_for_timeout(40)
+                  page.screenshot(path=str(frames_dir / f"frame_{i:05d}.png"))
+              browser.close()
+
+          cmd = [
+              "ffmpeg", "-y",
+              "-framerate", str(fps),
+              "-i", str(frames_dir / "frame_%05d.png"),
+          ]
+          wav = base / "narration_full.wav"
+          if wav.exists():
+              cmd += ["-i", str(wav), "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest"]
+          else:
+              cmd += ["-c:v", "libx264", "-pix_fmt", "yuv420p"]
+          cmd.append(str(base / "final_gps.mp4"))
+          subprocess.run(cmd, check=True)
+          EOF
