@@ -1,45 +1,11 @@
-name: Render video
-
-on:
-  workflow_dispatch:
-
-jobs:
-  render:
-    runs-on: ubuntu-latest
-    timeout-minutes: 120
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-
-      - name: Install system tools
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-noto-core espeak-ng
-
-      - name: Install the voice engine (Kokoro)
-        run: |
-          pip install torch --index-url https://download.pytorch.org/whl/cpu
-          pip install kokoro soundfile numpy
-
-      - name: Generate voice and build the timed page
-        working-directory: video
-        run: python build.py
-
-      - name: Render with Hyperframes
+- name: Render with Hyperframes
         working-directory: video
         run: npx -y hyperframes render
 
       - name: Mux Kokoro narration
         working-directory: video
         run: |
-          MP4=$(find . -maxdepth 3 -name "*.mp4" ! -name "muxed_output.mp4" | head -n 1)
+          MP4=$(find . -maxdepth 3 -name "*.mp4" | head -n 1)
           if [ -n "$MP4" ] && [ -f narration_full.wav ]; then
             ffmpeg -y -i "$MP4" -i narration_full.wav -c:v copy -c:a aac -shortest muxed_output.mp4
           fi
