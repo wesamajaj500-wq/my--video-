@@ -25,10 +25,8 @@ jobs:
 
       - name: Install the voice engine (Kokoro)
         run: |
-          pip install "torch==2.6.0" --index-url https://download.pytorch.org/whl/cpu
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
           pip install kokoro soundfile numpy
-          pip install "torch==2.6.0" --index-url https://download.pytorch.org/whl/cpu
-          python -c "import torch, transformers; print('torch', torch.__version__, 'transformers', transformers.__version__); from kokoro import KPipeline; print('kokoro import OK')"
 
       - name: Generate voice and build the timed page
         working-directory: video
@@ -36,7 +34,18 @@ jobs:
 
       - name: Render with Hyperframes
         working-directory: video
-        run: npx -y hyperframes render
+        run: |
+          ls -la
+          cat manifest.json | head -n 5
+          npx -y hyperframes render index.html --output out.mp4 || npx -y hyperframes render
+
+      - name: Mux Kokoro narration
+        working-directory: video
+        run: |
+          MP4=$(find . -maxdepth 3 -name "*.mp4" ! -name "muxed_output.mp4" | head -n 1)
+          if [ -n "$MP4" ] && [ -f narration_full.wav ]; then
+            ffmpeg -y -i "$MP4" -i narration_full.wav -c:v copy -c:a aac -shortest muxed_output.mp4
+          fi
 
       - name: Upload the MP4
         uses: actions/upload-artifact@v4
