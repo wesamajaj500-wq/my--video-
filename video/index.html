@@ -24,9 +24,7 @@
     }
     .stage {
       display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 56px; align-items: center;
-      transform: translateY(18px); opacity: 0; transition: all 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .stage.active { transform: translateY(0); opacity: 1; }
     .card {
       background: linear-gradient(145deg, rgba(19,27,43,0.95), rgba(11,15,23,0.95));
       border: 1px solid rgba(56,189,248,0.28); border-radius: 28px; padding: 52px;
@@ -41,26 +39,21 @@
     }
     .ring {
       position: absolute; border: 2px solid rgba(56,189,248,0.45); border-radius: 50%;
-      animation: pulse 3.2s infinite ease-out;
     }
-    .ring:nth-child(1) { width: 120px; height: 120px; animation-delay: 0s; }
-    .ring:nth-child(2) { width: 220px; height: 220px; animation-delay: 0.8s; }
-    .ring:nth-child(3) { width: 320px; height: 320px; animation-delay: 1.6s; }
-    @keyframes pulse {
-      0% { transform: scale(0.75); opacity: 0.9; }
-      100% { transform: scale(1.25); opacity: 0; }
-    }
+    .ring:nth-child(1) { width: 120px; height: 120px; }
+    .ring:nth-child(2) { width: 220px; height: 220px; }
+    .ring:nth-child(3) { width: 320px; height: 320px; }
     .captions {
       background: rgba(11,15,23,0.88); border-left: 6px solid var(--accent);
       border-radius: 18px; padding: 28px 36px; font-size: 42px; line-height: 1.38;
       min-height: 148px; display: flex; flex-wrap: wrap; gap: 10px; align-content: center;
     }
-    .word { opacity: 0.35; transition: opacity 0.12s linear, color 0.12s linear; }
+    .word { opacity: 0.35; }
     .word.spoken { opacity: 1; }
-    .word.current { color: var(--accent2); transform: scale(1.04); }
+    .word.current { color: var(--accent2); }
   </style>
 </head>
-<body>
+<body data-duration="60">
   <div class="topbar">
     <span id="scene-id">GPS // TELEMETRY</span>
     <span id="progress">01 / 05</span>
@@ -72,7 +65,9 @@
       <div class="metric" id="metric">3+ SIGNALS</div>
     </div>
     <div class="visual-box">
-      <div class="ring"></div><div class="ring"></div><div class="ring"></div>
+      <div class="ring" id="r1"></div>
+      <div class="ring" id="r2"></div>
+      <div class="ring" id="r3"></div>
       <div style="position:relative;font-size:28px;font-weight:700;color:#e2e8f0;">SAT-LOCK</div>
     </div>
   </div>
@@ -81,25 +76,51 @@
 
   <script>
     async function boot() {
-      const res = await fetch("./manifest.json");
-      const manifest = await res.json();
       const params = new URLSearchParams(location.search);
       const tMs = Number(params.get("t") || 0);
+      const tSec = tMs / 1000;
+
+      // حركة حلقات محسوبة بالزمن بدل infinite
+      [ ["r1", 0], ["r2", 0.8], ["r3", 1.6] ].forEach(([id, offset]) => {
+        const el = document.getElementById(id);
+        const phase = ((tSec + offset) % 3.2) / 3.2;
+        const scale = 0.75 + phase * 0.5;
+        const opacity = Math.max(0, 0.9 * (1 - phase));
+        el.style.transform = `scale(${scale.toFixed(3)})`;
+        el.style.opacity = opacity.toFixed(3);
+      });
+
+      let manifest = null;
+      try {
+        const res = await fetch("./manifest.json");
+        if (res.ok) manifest = await res.json();
+      } catch (_) {}
+
+      if (!manifest || !Array.isArray(manifest.scenes) || !manifest.scenes.length) {
+        return;
+      }
+
+      if (manifest.total_ms) {
+        document.body.setAttribute("data-duration", String(Math.max(5, Math.ceil(manifest.total_ms / 1000))));
+      }
 
       const scenes = manifest.scenes;
       let idx = scenes.findIndex(s => tMs >= s.start_ms && tMs < s.start_ms + s.duration_ms);
       if (idx === -1) idx = scenes.length - 1;
       const sc = scenes[idx];
 
-      document.getElementById("scene-id").textContent = `GPS // ${sc.id.toUpperCase()}`;
+      document.getElementById("scene-id").textContent = `GPS // ${String(sc.id || "").toUpperCase()}`;
       document.getElementById("progress").textContent = `${String(idx + 1).padStart(2, "0")} / ${String(scenes.length).padStart(2, "0")}`;
-      document.getElementById("label").textContent = sc.label;
-      document.getElementById("metric").textContent = sc.metric;
+      document.getElementById("label").textContent = sc.label || "";
+      document.getElementById("metric").textContent = sc.metric || "";
 
-      const localMs = Math.max(0, tMs - sc.start_ms);
-      const activeWord = Math.min(sc.words.length - 1, Math.floor(localMs / sc.word_ms));
+      const words = Array.isArray(sc.words) && sc.words.length ? sc.words : String(sc.narration || "").split(/\s+/).filter(Boolean);
+      const localMs = Math.max(0, tMs - (sc.start_ms || 0));
+      const wordMs = Math.max(120, Number(sc.word_ms || 300));
+      const activeWord = Math.min(words.length - 1, Math.floor(localMs / wordMs));
+
       const cap = document.getElementById("captions");
-      cap.innerHTML = sc.words.map((w, i) => {
+      cap.innerHTML = words.map((w, i) => {
         const cls = i === activeWord ? "word spoken current" : (i < activeWord ? "word spoken" : "word");
         return `<span class="${cls}">${w}</span>`;
       }).join(" ");
