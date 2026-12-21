@@ -36,6 +36,14 @@ jobs:
         working-directory: video
         run: npx -y hyperframes render
 
+      - name: Mux Kokoro narration
+        working-directory: video
+        run: |
+          MP4=$(find . -maxdepth 3 -name "*.mp4" ! -name "muxed_output.mp4" | head -n 1)
+          if [ -n "$MP4" ] && [ -f narration_full.wav ]; then
+            ffmpeg -y -i "$MP4" -i narration_full.wav -c:v copy -c:a aac -shortest muxed_output.mp4
+          fi
+
       - name: Upload the MP4
         uses: actions/upload-artifact@v4
         with:
